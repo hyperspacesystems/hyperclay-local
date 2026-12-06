@@ -67,16 +67,23 @@ function trackClosed(channel, res) {
   if (!entry.connections.size) openChannels.delete(channel);
 }
 
-// Tells every open document in one root, on both lanes, that the separate file at rel changed.
-// ClayJS reloads a matching stylesheet or script in place, or offers a reload.
+// Tells every open document in one root, on both lanes, that the separate file at rel changed, at
+// each address the root's origin serves it at: its own path, and /_/uploads/ for a file in
+// uploads/, which is how a page links its uploads. ClayJS reloads a matching stylesheet or script
+// in place, or offers a reload.
 function notifyFileChanged(scope, rel, { change, stamp }) {
-  const payload = {
-    msgType: 'info',
-    msg: FILE_CHANGED_MSG,
-    data: { kind: 'file-changed', path: urlPathOf(rel), change, stamp: String(stamp) },
-  };
-  for (const [channel, entry] of openChannels) {
-    if (entry.scope === scope) liveSync.notify(channel, payload, { lane: 'all' });
+  const paths = [urlPathOf(rel)];
+  const upload = rel.startsWith('uploads/') ? rel.slice('uploads/'.length) : '';
+  if (upload) paths.push('/_/uploads' + urlPathOf(upload));
+  for (const path of paths) {
+    const payload = {
+      msgType: 'info',
+      msg: FILE_CHANGED_MSG,
+      data: { kind: 'file-changed', path, change, stamp: String(stamp) },
+    };
+    for (const [channel, entry] of openChannels) {
+      if (entry.scope === scope) liveSync.notify(channel, payload, { lane: 'all' });
+    }
   }
 }
 

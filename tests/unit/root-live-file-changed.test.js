@@ -42,6 +42,24 @@ test('every open document of the root hears about a changed script, on both lane
   other.unsubscribe('index.html', stranger);
 });
 
+// Fails if a file in uploads/ is named only by its folder path: a page links its uploads as
+// /_/uploads/..., so a script there would never match and never swap.
+test('a file in uploads/ is also sent at its /_/uploads address', () => {
+  const live = createRootLive({ id: 'root-fc-uploads', kind: 'team' });
+  const tab = connection();
+  live.subscribe('index.html', tab, { lane: 'live' });
+
+  live.notifyFileChanged('uploads/assets-index/app.js', { change: 'change', stamp: '1' });
+  live.notifyFileChanged('uploadsfolder/app.js', { change: 'change', stamp: '2' });
+
+  expect(noticesOf(tab).map((notice) => notice.data.path)).toEqual([
+    '/uploads/assets-index/app.js',
+    '/_/uploads/assets-index/app.js',
+    '/uploadsfolder/app.js',
+  ]);
+  live.unsubscribe('index.html', tab);
+});
+
 // Fails if a closed tab's channel is still notified (a notice into an empty channel is recorded for
 // replay against a document nobody has open).
 test('a document whose last tab closed is not notified', () => {
