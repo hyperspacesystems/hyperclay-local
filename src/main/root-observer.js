@@ -27,6 +27,11 @@ const { calculateChecksum } = require('../sync-engine/utils');
 const { createRootDocumentHost, MAX_EXTERNAL_HTML } = require('./document-host');
 
 const EMPTY_QUIET_MS = 3000;
+
+// How long a changed script or stylesheet must stay quiet before open tabs hear about it, so an
+// editor that writes twice in a row sends one notice.
+const FILE_CHANGED_QUIET_MS = 300;
+const WATCHED_ASSET = /\.(m?js|css)$/i;
 const IGNORED = [
   '**/node_modules/**', '**/sites-versions/**', '**/tailwindcss/**',
   '**/.*', '**/.*/**', '**/.DS_Store', '**/Thumbs.db', '**/.trash/**',
@@ -44,6 +49,7 @@ class RootObserver extends EventEmitter {
     this.watcher = null;
     this.emptyTimers = new Map();
     this.retryTimers = new Set();
+    this.fileChangeTimers = new Map();
     this.isRemoteApply = () => false;
     this.documentHost = null;
   }
@@ -75,6 +81,8 @@ class RootObserver extends EventEmitter {
     this.emptyTimers.clear();
     for (const t of this.retryTimers) clearTimeout(t);
     this.retryTimers.clear();
+    for (const t of this.fileChangeTimers.values()) clearTimeout(t);
+    this.fileChangeTimers.clear();
     if (this.watcher) { await this.watcher.close(); this.watcher = null; }
   }
 
@@ -116,6 +124,9 @@ class RootObserver extends EventEmitter {
   }
 
   async _raw(event, rel, { settled = false, retried = false } = {}) {
+    if (WATCHED_ASSET.test(rel) && (event === 'add' || event === 'change' || event === 'unlink')) {
+      this._queueFileChanged(event, rel);
+    }
     if (this.localAuthority) {
       const handled = await this._observeUnderAuthority(event, rel, { settled, retried });
       if (handled) return;
@@ -406,6 +417,27 @@ class RootObserver extends EventEmitter {
     if (event === 'change') this._runDataGuard(rel, bytes);
   }
 
+  // A separate script or stylesheet changed. Once it has been quiet for a moment, every open
+  // document in this root hears about it, and ClayJS reloads the file in place or offers a reload.
+  _queueFileChanged(event, rel) {
+    clearTimeout(this.fileChangeTimers.get(rel));
+    this.fileChangeTimers.set(rel, setTimeout(() => {
+      this.fileChangeTimers.delete(rel);
+      this._sendFileChanged(event, rel).catch((error) => this._logObservation(rel, error));
+    }, FILE_CHANGED_QUIET_MS));
+  }
+
+  async _sendFileChanged(event, rel) {
+    let change = event;
+    let stamp = Date.now();
+    if (change !== 'unlink') {
+      const stat = await this._stat(path.join(this.root.path, rel));
+      if (stat) stamp = Math.trunc(Number(stat.mtimeMs));
+      else change = 'unlink';
+    }
+    this.live.notifyFileChanged(rel, { change, stamp: String(stamp) });
+  }
+
   _runDataGuard(rel, bytes) {
     dataGuard.runDataLossGuard({
       baseDir: this.root.path, name: rel, newHtml: bytes.toString('utf8'), prevContent: null, prov: 'external', live: this.live,
@@ -429,4 +461,4 @@ class RootObserver extends EventEmitter {
   }
 }
 
-module.exports = { RootObserver, EMPTY_QUIET_MS, IGNORED, MAX_EXTERNAL_HTML };
+module.exports = { RootObserver, EMPTY_QUIET_MS, FILE_CHANGED_QUIET_MS, IGNORED, MAX_EXTERNAL_HTML };

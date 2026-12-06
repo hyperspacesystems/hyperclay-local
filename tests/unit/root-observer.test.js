@@ -12,7 +12,7 @@ jest.mock('../../src/main/data-loss-guard', () => (require('../helpers/mock-expo
 
 const dataGuard = require('../../src/main/data-loss-guard');
 const { documentEtag } = require('../../src/main/spec-wire');
-const { RootObserver, EMPTY_QUIET_MS } = require('../../src/main/root-observer');
+const { RootObserver, EMPTY_QUIET_MS, FILE_CHANGED_QUIET_MS } = require('../../src/main/root-observer');
 const { createLocalAuthority } = require('../../src/main/local-authority');
 const { withDocumentWrite } = require('../../src/main/utils/write-queue');
 
@@ -38,6 +38,40 @@ async function waitFor(predicate, timeoutMs = 10000) {
 }
 
 describe('RootObserver', () => {
+  // Fails if a script change never reaches the root's open documents.
+  test('a new or changed script tells the root once it is quiet', async () => {
+    await fs.writeFile(file('edit-kit.js'), 'console.log(1)');
+    await waitFor(() => live.notifyFileChanged.mock.calls.length === 1);
+    const [rel, change] = live.notifyFileChanged.mock.calls[0];
+    expect(rel).toBe('edit-kit.js');
+    expect(change.change).toBe('add');
+    expect(change.stamp).toMatch(/^\d+$/);
+    expect(live.notify).not.toHaveBeenCalled();
+  });
+
+  // Fails if each write of a burst sends its own notice.
+  test('a stylesheet written twice in a row sends one notice', async () => {
+    await fs.writeFile(file('Site.CSS'), 'a{}');
+    await waitFor(() => live.notifyFileChanged.mock.calls.length === 1);
+    live.notifyFileChanged.mockClear();
+    await fs.writeFile(file('Site.CSS'), 'a{color:red}');
+    await sleep(50);
+    await fs.writeFile(file('Site.CSS'), 'a{color:blue}');
+    await waitFor(() => live.notifyFileChanged.mock.calls.length >= 1);
+    await sleep(FILE_CHANGED_QUIET_MS * 4);
+    expect(live.notifyFileChanged).toHaveBeenCalledTimes(1);
+    expect(live.notifyFileChanged.mock.calls[0][1].change).toBe('change');
+  });
+
+  // Fails if other files (or documents) are sent as file-changed notices.
+  test('a document or an image is not sent as a file change', async () => {
+    await fs.writeFile(file('index.html'), PAGE('first'));
+    await fs.writeFile(file('photo.png'), 'png');
+    await waitFor(() => changes.length === 1);
+    await sleep(FILE_CHANGED_QUIET_MS * 4);
+    expect(live.notifyFileChanged).not.toHaveBeenCalled();
+  });
+
   let dir;
   let observer;
   let live;
@@ -54,7 +88,8 @@ describe('RootObserver', () => {
       notify: jest.fn(),
       broadcast: jest.fn(),
       wasBrowserSave: (rel) => browserSaves.has(rel),
-      markBrowserSave: (rel) => browserSaves.add(rel)
+      markBrowserSave: (rel) => browserSaves.add(rel),
+      notifyFileChanged: jest.fn(),
     };
     changes = [];
     removes = [];
