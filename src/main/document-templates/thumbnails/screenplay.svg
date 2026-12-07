@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 148" width="340" height="148">
+  <rect width="340" height="148" fill="#ECE8DF"/>
+
+  <!-- Offset desk shadow + unified app frame -->
+  <rect x="24" y="14" width="296" height="124" fill="#D5CEC0"/>
+  <rect x="20" y="10" width="296" height="124" fill="#F4F1EA" stroke="#ACA393"/>
+
+  <!-- Top chrome bar (y=10..29) -->
+  <rect x="20.5" y="10.5" width="295" height="18.5" fill="#F4F1EA"/>
+  <line x1="20" y1="29" x2="316" y2="29" stroke="#D4CDBF"/>
+
+  <!-- Mini brad-bound script mark -->
+  <rect x="26" y="14" width="10" height="11" rx="1" fill="#16283B"/>
+  <rect x="29" y="14.8" width="6.2" height="9.4" fill="#FBF8F1"/>
+  <circle cx="27.5" cy="17.2" r="0.7" fill="#E5A93B"/>
+  <circle cx="27.5" cy="21.8" r="0.7" fill="#E5A93B"/>
+  <rect x="30.5" y="18" width="3.2" height="1.1" fill="#C23B2B"/>
+
+  <text x="40" y="22.8" font-family="'Inter', -apple-system, system-ui, sans-serif" font-size="9" font-weight="600" fill="#24211D">The Last Ferry</text>
+  <text x="108" y="22.6" font-family="'Inter', -apple-system, system-ui, sans-serif" font-size="8" fill="#5C564E">4 pages</text>
+
+  <!-- Segmented view switch: Page | Split | Board | Strips + Settings gear -->
+  <rect x="190" y="13.5" width="108" height="12" rx="2" fill="#FBF9F4" stroke="#CFC7B8"/>
+  <rect x="216" y="14" width="26" height="11" fill="#E5DFD3"/>
+  <line x1="216" y1="13.5" x2="216" y2="25.5" stroke="#CFC7B8"/>
+  <line x1="242" y1="13.5" x2="242" y2="25.5" stroke="#CFC7B8"/>
+  <line x1="270" y1="13.5" x2="270" y2="25.5" stroke="#CFC7B8"/>
+  <g font-family="'Inter', -apple-system, system-ui, sans-serif" font-size="7" font-weight="500" fill="#5C564E" text-anchor="middle">
+    <text x="203" y="22">Page</text>
+    <text x="229" y="22" font-weight="600" fill="#1E1C1A">Split</text>
+    <text x="256" y="22">Board</text>
+    <text x="284" y="22">Strips</text>
+  </g>
+  <path transform="translate(301.5, 14) scale(0.46)" d="M12 9a3 3 0 1 1 0 6 3 3 0 0 1 0-6M10 3h4l1.5 3 3.5-.5 2 4-2 2.5 2 2.5-2 4-3.5-.5-1.5 3h-4l-1.5-3-3.5.5-2-4 2-2.5-2-2.5 2-4 3.5.5Z" fill="none" stroke="#24211D" stroke-width="2.2" stroke-linejoin="round"/>
+
+  <!-- Left pane: Desk + US Letter Courier script sheet (x=20.5..216) -->
+  <rect x="20.5" y="29.5" width="195.5" height="104" fill="#ECE8DF"/>
+  <rect x="28" y="34" width="181" height="99.5" fill="#FBF9F4" stroke="#D9D3C7"/>
+
+  <!-- Page number -->
+  <text x="199" y="44" text-anchor="end" font-family="'Courier Prime', 'Courier New', Courier, monospace" font-size="8" fill="#5C564E">2.</text>
+
+  <!-- Scene slugline -->
+  <text x="41" y="51" font-family="'Courier Prime', 'Courier New', Courier, monospace" font-size="8.2" font-weight="700" fill="#1E1C1A">EXT. FERRY - BOW - LATER</text>
+
+  <!-- Action line -->
+  <text x="41" y="63" font-family="'Courier Prime', 'Courier New', Courier, monospace" font-size="7.8" fill="#2B2825">Wind now. Real wind. Marie grips</text>
+  <text x="41" y="71.5" font-family="'Courier Prime', 'Courier New', Courier, monospace" font-size="7.8" fill="#2B2825">the rail.</text>
+
+  <!-- Character 1 + Dialogue -->
+  <text x="104" y="83" font-family="'Courier Prime', 'Courier New', Courier, monospace" font-size="8" font-weight="700" fill="#1E1C1A">THEO</text>
+  <text x="68" y="92" font-family="'Courier Prime', 'Courier New', Courier, monospace" font-size="7.8" fill="#1E1C1A">&quot;Don&#39;t come after me.&quot; That&#39;s it?</text>
+
+  <!-- Active Character 2 + Parenthetical + Dialogue with live vermilion caret -->
+  <rect x="37" y="96.5" width="170" height="34" rx="1.5" fill="#F4EFE4"/>
+  <text x="104" y="104.5" font-family="'Courier Prime', 'Courier New', Courier, monospace" font-size="8" font-weight="700" fill="#B83A2C">MARIE</text>
+  <text x="88" y="112.5" font-family="'Courier Prime', 'Courier New', Courier, monospace" font-size="7.4" fill="#5C564E">(quiet)</text>
+  <text x="64" y="120.5" font-family="'Courier Prime', 'Courier New', Courier, monospace" font-size="7.5" fill="#1E1C1A">It was the only line I didn&#39;t</text>
+  <text x="64" y="128" font-family="'Courier Prime', 'Courier New', Courier, monospace" font-size="7.5" fill="#1E1C1A">cross out.</text>
+  <rect x="110.5" y="121.2" width="1.5" height="8" fill="#B83A2C"/>
+
+  <!-- Right pane: Split-view Scene Board (x=216..315.5) -->
+  <line x1="216" y1="29" x2="216" y2="133.5" stroke="#CFC7B8"/>
+  <rect x="216.5" y="29.5" width="99" height="104" fill="#E8E3D9"/>
+
+  <text x="223" y="40.5" font-family="'Inter', -apple-system, system-ui, sans-serif" font-size="7.5" font-weight="600" fill="#5C564E">ACT I · 2 SCENES</text>
+
+  <!-- Scene card 1 -->
+  <rect x="223" y="45" width="86" height="39" rx="2" fill="#FBF9F4" stroke="#D2CBBC"/>
+  <text x="228" y="55.5" font-family="'Courier Prime', 'Courier New', Courier, monospace" font-size="7.5" font-weight="700" fill="#1E1C1A">1. HARBOR</text>
+  <text x="228" y="65" font-family="'Inter', -apple-system, system-ui, sans-serif" font-size="7.2" fill="#5C564E">Marie boards the</text>
+  <text x="228" y="74" font-family="'Inter', -apple-system, system-ui, sans-serif" font-size="7.2" fill="#5C564E">last ferry at dawn.</text>
+  <rect x="223.5" y="81.5" width="42" height="2" fill="#B83A2C"/>
+  <rect x="265.5" y="81.5" width="43" height="2" fill="#E2B24A"/>
+
+  <!-- Scene card 2 (active) -->
+  <rect x="223" y="89" width="86" height="39" rx="2" fill="#FBF9F4" stroke="#B83A2C" stroke-width="1.2"/>
+  <text x="228" y="99.5" font-family="'Courier Prime', 'Courier New', Courier, monospace" font-size="7.5" font-weight="700" fill="#1E1C1A">3. FERRY BOW</text>
+  <text x="228" y="109" font-family="'Inter', -apple-system, system-ui, sans-serif" font-size="7.2" fill="#5C564E">Theo confronts her</text>
+  <text x="228" y="118" font-family="'Inter', -apple-system, system-ui, sans-serif" font-size="7.2" fill="#5C564E">with the letter.</text>
+  <rect x="223.6" y="125.4" width="84.8" height="2" fill="#B83A2C"/>
+</svg>

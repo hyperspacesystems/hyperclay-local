@@ -2,7 +2,6 @@
 <html lang="en" clay-mode-switch="live" clay-menu-roster opens-in="edit">
 <head>
 <meta charset="utf-8">
-<meta name="clay-signature" content="v1 key=ecosystem-2026-11 app=blockeditor version=1.0.2 sig=LBfVTg_PJ0FlCx8_NH3KSr3gd0yA73NE8yeinshugrSxckKEzcFlY8GZYlc1o_gt221UuaE9hQzrVFEgbtoIAw">
 <!--
 This file is free and open source under the MIT No Attribution license (MIT-0).
 
@@ -24,7 +23,7 @@ CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFT
 OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 -->
 <meta name="hyper-source" content="https://hyperclay.com/templates/blockeditor/owned/latest.html">
-<meta name="hyper-version" content="1.0.2">
+<meta name="hyper-version" content="1.0.4">
 <meta name="clay-template" content="blockeditor owned">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Untitled</title>
@@ -46,7 +45,17 @@ OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   try {
     const file = location.pathname.replace(/\/{2,}/g, '/').match(/^(.*?\/[^/]+\.(?:html|htmlclay))(?:\/|$)/i);
     const path = file && file[1].toLowerCase() !== '/index.html' ? file[1] : '/';
-    const hinted = named(JSON.parse(localStorage.getItem(`clay:visitor-drafts:${slot}@${path}`))?.data?.look);
+    const draft = JSON.parse(localStorage.getItem(`clay:visitor-drafts:${slot}@${path}`));
+    if (!draft) return;
+    const hold = document.createElement('style');
+    hold.setAttribute('clay', 'editor-ui');
+    hold.setAttribute('clay-draft-hold', '');
+    hold.textContent = 'body { visibility: hidden }';
+    document.head.append(hold);
+    const show = () => hold.remove();
+    document.addEventListener('clay:ready', () => Promise.resolve(window.clay?.blockeditor?.ready).then(show, show), { once: true });
+    setTimeout(show, 3000);
+    const hinted = named(draft.data?.look);
     if (!hinted || hinted.getAttribute('media') !== 'not all') return;
     const hint = document.createElement('style');
     hint.setAttribute('clay', 'editor-ui');

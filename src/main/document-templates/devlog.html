@@ -29,8 +29,10 @@
   <script src="https://clayjs.com/v1/all.js"></script>
   <!-- prevent-enter: keep Enter from inserting a newline -->
   <script>
-    document.addEventListener('keydown', e => {
-      if (e.key === 'Enter' && e.target.closest('[prevent-enter]')) e.preventDefault();
+    window.clay?.start?.('prevent-enter', (app) => {
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Enter' && e.target.closest('[prevent-enter]')) e.preventDefault();
+      }, { signal: app.signal });
     });
   </script>
   <script src="https://hyperclay.com/public/js/panphora/animateFavicon.js" type="module"></script>

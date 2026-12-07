@@ -22,7 +22,6 @@ Kanban: a board of lists and cards, Trello style, in one file.
 <html lang="en" autosave clay-mode-switch="live" opens-in="edit">
 <head>
 <meta charset="utf-8">
-<meta name="clay-signature" content="v1 key=ecosystem-2026-11 app=kanban version=1.4.2 sig=iSUHziYw25Dm_LMHEvh4LUKDm_Q_CMqLZf62w1gSFTLyjNk5-0OzxcaI7MdEtCkEvU5J5LnqVFg_D5YyuDBnAg">
 <!--
 This file is free and open source under the MIT No Attribution license (MIT-0).
 
@@ -44,7 +43,7 @@ CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFT
 OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 -->
 <meta name="hyper-source" content="https://hyperclay.com/templates/kanban/owned/latest.html">
-<meta name="hyper-version" content="1.4.2">
+<meta name="hyper-version" content="1.5.0">
 <meta name="clay-template" content="kanban owned">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0c2635">
@@ -461,13 +460,14 @@ html:not([ephemeral~="board-editable"]) .edit-only{display:none!important}
   .list{max-height:none}
   #board>.list:not([cms-template]){display:grid!important}
 }
-html[no-clay] :is(.search,#filter-toggle,[data-act="show-help"],.faces,.menu-slot,.mobile-tabs){display:none!important}
-html[no-clay] :is(.board-title,.card-open){pointer-events:none}
-html[no-clay],html[no-clay] body{height:auto}
-html[no-clay] body{overflow:auto}
-html[no-clay] .board{height:auto;min-height:calc(100dvh - 56px)}
-html[no-clay] .list{max-height:none}
-html[no-clay] #board>.list:not([cms-template]){display:grid!important}
+:is(html[no-clay],html:has(>body>.clay-outdated)) :is(.search,#filter-toggle,[data-act="show-help"],.faces,.menu-slot,.mobile-tabs){display:none!important}
+:is(html[no-clay],html:has(>body>.clay-outdated)) :is(.board-title,.card-open){pointer-events:none}
+:is(html[no-clay],html:has(>body>.clay-outdated)),:is(html[no-clay],html:has(>body>.clay-outdated)) body{height:auto}
+:is(html[no-clay],html:has(>body>.clay-outdated)) body{overflow:auto}
+.clay-outdated{position:sticky;top:0;z-index:20;margin:0;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--violet-soft);color:var(--violet-ink);font-size:13px;font-weight:500;line-height:1.45}
+:is(html[no-clay],html:has(>body>.clay-outdated)) .board{height:auto;min-height:calc(100dvh - 56px)}
+:is(html[no-clay],html:has(>body>.clay-outdated)) .list{max-height:none}
+:is(html[no-clay],html:has(>body>.clay-outdated)) #board>.list:not([cms-template]){display:grid!important}
 </style>
 <style clay-variant="look-1" clay-variant-label="Harbor">
 :root {
@@ -794,7 +794,17 @@ html[no-clay] #board>.list:not([cms-template]){display:grid!important}
   try {
     const file = location.pathname.replace(/\/{2,}/g, '/').match(/^(.*?\/[^/]+\.(?:html|htmlclay))(?:\/|$)/i);
     const path = file && file[1].toLowerCase() !== '/index.html' ? file[1] : '/';
-    const hinted = named(JSON.parse(localStorage.getItem(`clay:visitor-drafts:${slot}@${path}`))?.data?.look);
+    const draft = JSON.parse(localStorage.getItem(`clay:visitor-drafts:${slot}@${path}`));
+    if (!draft) return;
+    const hold = document.createElement('style');
+    hold.setAttribute('clay', 'editor-ui');
+    hold.setAttribute('clay-draft-hold', '');
+    hold.textContent = 'body { visibility: hidden }';
+    document.head.append(hold);
+    const show = () => hold.remove();
+    document.addEventListener('clay:ready', () => Promise.resolve(window.clay?.blockeditor?.ready).then(show, show), { once: true });
+    setTimeout(show, 3000);
+    const hinted = named(draft.data?.look);
     if (!hinted || hinted.getAttribute('media') !== 'not all') return;
     const hint = document.createElement('style');
     hint.setAttribute('clay', 'editor-ui');
@@ -1019,9 +1029,103 @@ Give teams a useful starting point, with less noise and a little more room to th
 <template id="face-blueprint"><div class="card-face"><button class="card-open" data-act="open-card" attr:data-card="item.$key"><span class="cover-img" show="Face.coverImage(item.$el)" css:img="Face.coverImageCss(item.$el)"></span><span class="cover" show="Face.cover(item.$el) && !Face.coverImage(item.$el)" attr:data-color="Face.cover(item.$el)"></span><span class="face-chips" show="Face.labels(item.$el).length" each="Face.labels(item.$el)" key="item.id"><template><span class="chip" attr:data-color="item.color" text="item.name"></span></template></span><span class="face-title" text="Face.title(item.$el)"></span><span class="face-bottom" show="Face.hasBottom(item.$el)"><span class="badges"><span class="due-slot" clay="freeze" show="Face.due(item.$el)" effect="Face.paintDue(el, item.$el)"></span><span class="badge" title="Has a description" show="Face.hasDesc(item.$el)"><svg aria-hidden="true"><use href="#i-description"/></svg></span><span class="badge" title="Checklist" show="Face.checklist(item.$el).total" class:all-done="Face.checklist(item.$el).allDone"><svg aria-hidden="true"><use href="#i-checklist"/></svg><span text="Face.checklist(item.$el).text"></span></span><span class="badge" title="Comments" show="Face.comments(item.$el)"><svg aria-hidden="true"><use href="#i-comment"/></svg><span text="Face.comments(item.$el)"></span></span><span class="badge" title="Attachments" show="Face.files(item.$el)"><svg aria-hidden="true"><use href="#i-attachment"/></svg><span text="Face.files(item.$el)"></span></span></span><span class="avatars" clay="freeze" show="Face.members(item.$el).length" effect="Face.paintAvatars(el, item.$el)"></span></span></button></div></template>
 
 <script>
+window.clayTheme = {
+  colorScheme: 'page',
+  tokens: {
+    font: "var(--font, 'Work Sans', system-ui, sans-serif)",
+    headingFont: "var(--font, 'Work Sans', system-ui, sans-serif)",
+    text: 'var(--ink, #263d4e)',
+    mutedText: 'var(--muted, #536988)',
+    background: 'var(--well, #f2f6fa)',
+    surface: 'var(--paper, #fefefd)',
+    border: 'var(--line, #e0e7ee)',
+    accent: 'var(--navy, #0c2635)',
+    accentText: 'var(--on-primary, #eef3f7)',
+    danger: 'var(--danger-bg, #a8463d)',
+    dangerText: 'var(--on-danger, #fdf6f4)',
+    radius: '7px',
+    shadow: '0 20px 65px var(--shade-dialog, #12304430)',
+    overlay: 'var(--backdrop, #17304440)',
+    buttonHeight: '36px'
+  },
+  parts: {
+    'dialog.panel': { base: { width: 'min(380px, 100%)', 'border-radius': '12px', border: '1px solid var(--line, #e0e7ee)' } },
+    'dialog.header': { base: { 'border-bottom': '0', padding: '22px 60px 0 22px' } },
+    'dialog.title': { base: { 'font-size': '17px', 'font-weight': '700', 'line-height': '1.3', 'letter-spacing': '-.4px' } },
+    'dialog.body': { base: { padding: '12px 22px 0', 'font-size': '13px', 'line-height': '1.5' } },
+    'dialog.footer': { base: { 'border-top': '0', padding: '18px 22px 22px', gap: '8px' } },
+    'dialog.close': {
+      base: { top: '12px', right: '12px', width: '36px', height: '36px', 'inline-size': '36px', 'block-size': '36px', 'border-left': '0', 'border-bottom': '0', 'border-radius': '7px', background: 'transparent', color: 'var(--muted, #536988)' },
+      hover: { background: 'var(--hover, #e9eef4)' },
+      focus: { outline: '3px solid var(--focus, #9775df)', 'outline-offset': '2px' }
+    },
+    button: {
+      base: { border: '0', 'border-radius': '7px', padding: '0 14px', 'font-size': '12px', 'font-weight': '400', 'box-shadow': 'none', background: 'transparent', color: 'var(--ink, #263d4e)' },
+      hover: { background: 'var(--hover, #e9eef4)' },
+      focus: { outline: '3px solid var(--focus, #9775df)', 'outline-offset': '2px' },
+      disabled: { opacity: '.5' }
+    },
+    'button.primary': {
+      base: { background: 'var(--navy, #0c2635)', color: 'var(--on-primary, #eef3f7)' },
+      hover: { background: 'var(--primary-hover, #25475b)' },
+      active: { background: 'var(--primary-hover, #25475b)' }
+    },
+    buttonLabel: { active: { transform: 'none', translate: 'none' } },
+    input: {
+      base: { border: '1px solid var(--field-line, #cbd6e2)', 'border-radius': '6px', padding: '8px 10px', 'min-height': '38px', 'font-size': '14px', 'box-shadow': 'none' },
+      focus: { outline: '3px solid var(--focus, #9775df)', 'outline-offset': '2px', 'border-color': 'var(--field-line, #cbd6e2)' }
+    },
+    'people.hint': { base: { 'font-size': '12px', opacity: '1' } },
+    'people.choiceLabel': { base: { 'font-size': '12px' } }
+  }
+};
+</script>
+<script>
+// The board needs both ClayJS scripts. If one never arrives, the page is marked no-clay and reads as a plain page.
 (() => {
+  const missing = () => document.documentElement.setAttribute('no-clay', '');
+  addEventListener('error', (event) => { if (event.target instanceof HTMLScriptElement && /^https:\/\/clayjs\.com\/v1\/(clay|sap)\.js/.test(event.target.src)) missing(); }, true);
+  addEventListener('DOMContentLoaded', () => { if (typeof window.clay?.ready?.then !== 'function') missing(); });
+})();
+</script>
+<script src="https://clayjs.com/v1/clay.js?plugins=sortable,people,upload,sync,unsent,menu,undo&exclude=richclay"></script>
+<script>/* The first script arrived but could not start the rest (its ready promise rejects): the same plain page. */ window.clay?.ready?.catch?.(() => document.documentElement.setAttribute('no-clay', ''));</script>
+<script src="https://clayjs.com/v1/sap.js"></script>
+<script src="https://clayjs.com/v1/clay-router.js"></script>
+<script>
+// The board runs as a clay.start version: a changed copy of this script stops the running one
+// and starts in its place with no reload. A page whose ClayJS never arrived still reads: the board
+// runs once, read only, with a handle that never stops.
+((kanban) => {
+  if (typeof window.clay?.start === 'function') return window.clay.start('kanban', kanban);
+  window.clay ??= {};
+  kanban({
+    name: 'kanban',
+    version: 1,
+    memory: {},
+    signal: new AbortController().signal,
+    cleanup() {},
+    editorUI(el) {
+      const tokens = (el.getAttribute('clay') || '').split(/\s+/).filter(Boolean);
+      if (!tokens.includes('editor-ui')) el.setAttribute('clay', [...tokens, 'editor-ui'].join(' '));
+      return el;
+    },
+    editSession() {},
+  });
+})((app) => {
   'use strict';
-  if (window.Kanban) return;
+
+  // A ClayJS before 1.31 (a desktop app that has not updated yet) runs this after the page has started
+  // and passes clay, which has no editor call. Show the saved lists as a plain page with a notice, and touch nothing that saves.
+  if (typeof app.editSession !== 'function') {
+    const notice = document.createElement('p');
+    notice.className = 'clay-outdated';
+    notice.setAttribute('clay', 'editor-ui');
+    notice.setAttribute('role', 'status');
+    notice.textContent = 'This board is open for reading only. Update HTML Clay or Hyperclay Local to edit it.';
+    document.body.prepend(notice);
+    return;
+  }
 
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -1041,7 +1145,7 @@ Give teams a useful starting point, with less noise and a little more room to th
   const COLORS = ['violet', 'blue', 'amber', 'red', 'teal', 'slate', 'green', 'pink'];
   const EMBED_MAX = 200 * 1024;
   const board = $('#board');
-  const app = $('.board-app');
+  const appEl = $('.board-app');
   const meta = $('#board-meta');
   const draftMode = () => document.documentElement.getAttribute('draftmode') === 'true';
   let readOnly = true;
@@ -1058,7 +1162,7 @@ Give teams a useful starting point, with less noise and a little more room to th
   /* ---------------------------------------------------------------- the saved data */
   // Where each card opened here last sat, and its title: a peer's delete removes the card
   // before its kept writing is offered back, and Keep as new card restores it there.
-  const lastSeen = new Map();
+  const lastSeen = (app.memory.lastSeen ??= new Map());
   const Data = {
     lists: () => $$(':scope > .list:not([cms-template])', board),
     cards: () => $$('.card', board),
@@ -1211,15 +1315,11 @@ Give teams a useful starting point, with less noise and a little more room to th
   /* ---------------------------------------------------------------- chrome: runtime-only UI */
   const chrome = $('#chrome').content;
   // The blueprint stays unmarked so it is saved with the file; each clone is marked runtime-only.
-  const part = sel => {
-    const el = chrome.querySelector(sel).cloneNode(true);
-    el.setAttribute('clay', 'editor-ui');
-    return el;
-  };
+  const part = sel => app.editorUI(chrome.querySelector(sel).cloneNode(true));
   document.body.append(part('#menu'), part('#toast'), part('#history-note'), part('#ask'), part('#help'), part('#file-input'));
   // The one card detail, outside #board and outside every saved card, so opening a card decorates nothing.
   const detailEl = part('#card-detail');
-  app.append(detailEl);
+  appEl.append(detailEl);
   // One history surface: the same two controls in the board header and inside the card, both
   // named by what they would do, and both runtime-only so a label never reaches the file.
   $('.top-actions').append(part('#history-controls'));
@@ -1252,13 +1352,13 @@ Give teams a useful starting point, with less noise and a little more room to th
     helpOpener = null;
     (opener?.isConnected ? opener : $('#search')).focus?.();
   }
-  $('#help').addEventListener('cancel', e => { e.preventDefault(); closeHelp(); });
+  $('#help').addEventListener('cancel', e => { e.preventDefault(); closeHelp(); }, { signal: app.signal });
   $('#help').addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
     e.preventDefault();
     e.stopPropagation();
     closeHelp();
-  });
+  }, { signal: app.signal });
 
   // Each list gets its handle, count, menu and add button; each card gets its face. All runtime.
   function decorateList(list) {
@@ -1330,7 +1430,7 @@ Give teams a useful starting point, with less noise and a little more room to th
   const SAVE_LABELS = { starting: 'Starting…', saving: 'Saving…', unsaved: 'Unsaved', saved: 'Saved', error: 'Couldn’t save', conflict: 'Changed elsewhere', offline: 'Offline, will retry' };
   const SAVE_CURRENT = new Set(['saving', 'error', 'conflict', 'offline']);
   const draftDestination = () => document.documentElement.getAttribute('draftmode') === 'true';
-  let saveKnown = false;
+  let saveKnown = !!app.memory.saveKnown;
   let saveMsg = '';
   function setSaveState() {
     const el = $('#save-chip');
@@ -1350,19 +1450,19 @@ Give teams a useful starting point, with less noise and a little more room to th
     if (el.title !== saveMsg) el.title = saveMsg;
   }
   for (const type of ['clay:dirty', 'clay:clean', 'clay:unsent-changed', 'clay:drafts-saved']) {
-    document.addEventListener(type, () => setSaveState());
+    document.addEventListener(type, () => setSaveState(), { signal: app.signal });
   }
   for (const s of ['saving', 'saved', 'error', 'conflict', 'offline']) {
     document.addEventListener(`clay:save-${s}`, e => {
-      saveKnown = true;
+      saveKnown = app.memory.saveKnown = true;
       saveMsg = (e.detail && e.detail.msg) || '';
       setSaveState();
-    });
+    }, { signal: app.signal });
   }
   document.addEventListener('clay:baseline-settled', () => {
-    saveKnown = true;
+    saveKnown = app.memory.saveKnown = true;
     setSaveState();
-  });
+  }, { signal: app.signal });
 
   /* ---------------------------------------------------------------- search and filters (sap transient state) */
   const DUE_OPTIONS = [['overdue', 'Overdue'], ['soon', 'Due soon'], ['none', 'No due date'], ['done', 'Complete']];
@@ -1448,7 +1548,7 @@ Give teams a useful starting point, with less noise and a little more room to th
   // so the list waits for that, however slow the connection, and then two seconds at most.
   function showList(id, wait = 'start') {
     if (!window.Sap) return;
-    const state = window.Sap(app);
+    const state = window.Sap(appEl);
     if (state) { state.tab = id; window.Sap.refresh(); return; }
     if (wait === 'start') (window.clay?.ready || Promise.resolve()).then(() => showList(id, 120), () => {});
     else if (wait > 0) requestAnimationFrame(() => showList(id, wait - 1));
@@ -1462,17 +1562,19 @@ Give teams a useful starting point, with less noise and a little more room to th
     const mark = (next) => { if (next !== on) window.clay?.ephemeral?.toggle?.(document.documentElement, 'board-on-screen', on = next); };
     // Where nothing can watch the board, the tabs are simply there.
     if (typeof IntersectionObserver !== 'function') return mark(true);
-    new IntersectionObserver(([entry]) => mark(entry.isIntersecting), { rootMargin: '0px 0px -70px 0px' }).observe(board);
+    const watcher = new IntersectionObserver(([entry]) => mark(entry.isIntersecting), { rootMargin: '0px 0px -70px 0px' });
+    watcher.observe(board);
+    app.cleanup(() => watcher.disconnect());
     // The observer reports after a frame's other work. A scroll is judged at once, so what ClayJS keeps
     // above the tabs (the owner's chip, the download dock) measures the screen with the tabs as they now are.
-    addEventListener('scroll', () => mark(board.getBoundingClientRect().top <= innerHeight - 70), { passive: true });
+    addEventListener('scroll', () => mark(board.getBoundingClientRect().top <= innerHeight - 70), { passive: true, signal: app.signal });
   }, () => {});
   function clearFilters() {
     if (!window.Sap) return;
-    const s = window.Sap(app);
+    const s = window.Sap(appEl);
     s.q = ''; s.flabels = ''; s.fmembers = ''; s.fdue = '';
   }
-  function clearSearch() { if (window.Sap) window.Sap(app).q = ''; }
+  function clearSearch() { if (window.Sap) window.Sap(appEl).q = ''; }
   function placeUnder(el, anchor) {
     const r = anchor.getBoundingClientRect();
     el.hidden = false;
@@ -1601,11 +1703,11 @@ Give teams a useful starting point, with less noise and a little more room to th
         dialog.removeEventListener('cancel', onCancel);
         dialog.removeEventListener('close', onClose);
       };
-      form.addEventListener('submit', onSubmit);
-      form.addEventListener('change', refresh);
-      $('#ask-cancel').addEventListener('click', onCancel);
-      dialog.addEventListener('cancel', onCancel);
-      dialog.addEventListener('close', onClose);
+      form.addEventListener('submit', onSubmit, { signal: app.signal });
+      form.addEventListener('change', refresh, { signal: app.signal });
+      $('#ask-cancel').addEventListener('click', onCancel, { signal: app.signal });
+      dialog.addEventListener('cancel', onCancel, { signal: app.signal });
+      dialog.addEventListener('close', onClose, { signal: app.signal });
       dialog.showModal();
       const first = $('input, textarea, select', dialog);
       (first || okButton).focus();
@@ -1736,9 +1838,9 @@ Give teams a useful starting point, with less noise and a little more room to th
     const before = document.activeElement;
     const cardId = before?.closest?.('.card')?.dataset.id;
     const restore = () => keepFocus(before, cardId);
-    document.addEventListener('clay:undo-change', restore, { once: true });
+    document.addEventListener('clay:undo-change', restore, { once: true, signal: app.signal });
     setTimeout(() => { document.removeEventListener('clay:undo-change', restore); restore(); }, 0);
-  }, true);
+  }, { capture: true, signal: app.signal });
   // The controls name the action they would take back or put again, and say nothing else.
   function paintHistory() {
     if (readOnly) hideSkipped();
@@ -1792,11 +1894,11 @@ Give teams a useful starting point, with less noise and a little more room to th
     note.hidden = true;
     note.textContent = '';
   }
-  document.addEventListener('clay:undo-skipped', e => showSkipped(e.detail));
+  document.addEventListener('clay:undo-skipped', e => showSkipped(e.detail), { signal: app.signal });
   for (const dialog of [$('#ask'), detailEl]) {
     dialog?.addEventListener('close', () => { if (dialog.contains($('#history-note'))) hideSkipped(); });
   }
-  document.addEventListener('clay:undo-change', paintHistory);
+  document.addEventListener('clay:undo-change', paintHistory, { signal: app.signal });
 
   /* ---------------------------------------------------------------- menus */
   let menuAnchor = null;
@@ -1827,7 +1929,7 @@ Give teams a useful starting point, with less noise and a little more room to th
     if (e.key === 'End') { e.preventDefault(); items[items.length - 1]?.focus(); return; }
     if (e.key === 'Tab') { closeMenu(); return; }
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeMenu({ restore: true }); }
-  });
+  }, { signal: app.signal });
 
   /* ---------------------------------------------------------------- board actions */
   // A card and a list are built detached, so a composer can prepare one before it decides to keep it.
@@ -2035,7 +2137,7 @@ Give teams a useful starting point, with less noise and a little more room to th
 
   function captureFilterFeedback(added) {
     if (!added.length || !window.Sap) return;
-    const f = filterOf(window.Sap(app));
+    const f = filterOf(window.Sap(appEl));
     if (!(f.q || f.labels.size || f.members.size || f.due.size)) return;
     const hidden = added.filter(card => !matches(card, f));
     if (!hidden.length) return;
@@ -2114,9 +2216,9 @@ Give teams a useful starting point, with less noise and a little more room to th
   function wireCapture(form) {
     const area = $('textarea', form);
     const mine = () => capture && capture.form === form;
-    form.addEventListener('mousedown', e => { if (e.target !== area) e.preventDefault(); });
-    form.addEventListener('compositionstart', () => { if (mine()) capture.composing = true; });
-    form.addEventListener('compositionend', () => { if (mine()) capture.composing = false; });
+    form.addEventListener('mousedown', e => { if (e.target !== area) e.preventDefault(); }, { signal: app.signal });
+    form.addEventListener('compositionstart', () => { if (mine()) capture.composing = true; }, { signal: app.signal });
+    form.addEventListener('compositionend', () => { if (mine()) capture.composing = false; }, { signal: app.signal });
     form.addEventListener('keydown', e => {
       if (!mine()) return;
       if (e.isComposing || e.keyCode === 229 || capture.composing) return;
@@ -2129,19 +2231,19 @@ Give teams a useful starting point, with less noise and a little more room to th
       e.preventDefault();
       e.stopPropagation();
       closeCapture();
-    });
-    form.addEventListener('submit', e => { e.preventDefault(); submitCapture(); });
+    }, { signal: app.signal });
+    form.addEventListener('submit', e => { e.preventDefault(); submitCapture(); }, { signal: app.signal });
     form.addEventListener('focusout', e => {
       const next = e.relatedTarget;
       const composing = mine() && capture.composing;
       Promise.resolve().then(() => captureBlurred(form, next, composing));
-    });
+    }, { signal: app.signal });
     area.addEventListener('input', () => {
       if (!mine()) return;
       captureMessage('');
       updatePreviewButton();
       if (capture.preview && area.value !== capture.preview.raw) hideCapturePreview();
-    });
+    }, { signal: app.signal });
   }
 
   function captureBlurred(form, next, wasComposing) {
@@ -2345,7 +2447,7 @@ Give teams a useful starting point, with less noise and a little more room to th
   };
   // Nobody hears "moved" if the moved card is filtered out of sight, so that answer carries Show.
   function announce(message, card) {
-    const state = window.Sap ? window.Sap(app) : null;
+    const state = window.Sap ? window.Sap(appEl) : null;
     if (!state || !card || matches(card, filterOf(state))) { toast(message); return; }
     const el = $('#toast');
     clearTimeout(toastTimer);
@@ -2505,7 +2607,7 @@ Give teams a useful starting point, with less noise and a little more room to th
     if (id) { hideCard({ replace: true }); return; }
     closeDetail();
   }
-  document.addEventListener('clay:route', syncDetail);
+  document.addEventListener('clay:route', syncDetail, { signal: app.signal });
 
   // The one dialog holds the detail. Its unsent-key names the card it belongs to, so a draft is
   // found by that explicit owner instead of by a saved record the fields would have to sit inside.
@@ -2774,7 +2876,7 @@ Give teams a useful starting point, with less noise and a little more room to th
     if (typeof unregisterKeptActions === 'function') unregisterKeptActions();
     unregisterKeptActions = null;
   }
-  window.addEventListener('pagehide', stopRecovery);
+  window.addEventListener('pagehide', stopRecovery, { signal: app.signal });
   // A kept draft comes back into the field it was typed in. The description opens its editor, and a
   // draft whose saved text changed underneath it says so, with the way to drop it.
   const draftOf = input => {
@@ -2803,7 +2905,7 @@ Give teams a useful starting point, with less noise and a little more room to th
       input.value = current;
       window.clay?.unsent?.clear(input);
       clearDraftNote(input);
-    });
+    }, { signal: app.signal });
     note.append(msg, theirs);
     input.after(note);
   }
@@ -2821,7 +2923,7 @@ Give teams a useful starting point, with less noise and a little more room to th
       input.setSelectionRange?.(input.value.length, input.value.length);
     }
     syncDraftNote(input);
-  });
+  }, { signal: app.signal });
   // Records this tab is still holding: the open card and the card a peer deleted.
   const holding = () => [detail.card, detail.removed].filter(Boolean);
   const heldBy = (el, record) => el.dataset.id === record || !!el.querySelector(`[data-id="${CSS.escape(record)}"]`);
@@ -2849,10 +2951,10 @@ Give teams a useful starting point, with less noise and a little more room to th
   // A card a peer deleted that this tab is not showing keeps its drafts the way the open card's
   // are kept: the writing goes into the document's own recovery store, where review can make a
   // fresh card of it, and leaves this tab's unsent store only once a copy is written.
-  const reportedDrafts = new Set();
+  const reportedDrafts = (app.memory.reportedDrafts ??= new Set());
   // Cards this tab deleted itself still have the Undo that restores them, so their drafts stay
   // where that Undo can bring them back; only a card nobody here can restore is kept for review.
-  const deletedHere = new Set();
+  const deletedHere = (app.memory.deletedHere ??= new Set());
   function keepLostCardDrafts(id, drafts) {
     const baseOf = name => drafts.find(d => d.name === name)?.base || '';
     const seen = lastSeen.get(id);
@@ -2956,20 +3058,22 @@ Give teams a useful starting point, with less noise and a little more room to th
       box.select();
     };
     const [copy, discard] = el.querySelectorAll('button[type="button"]');
-    discard.addEventListener('click', () => { drop(); hide(); });
+    discard.addEventListener('click', () => { drop(); hide(); }, { signal: app.signal });
     copy.addEventListener('click', async () => {
       const clipboard = navigator.clipboard;
       if (!clipboard || typeof clipboard.writeText !== 'function') { showText(); return; }
       try { await clipboard.writeText(text()); } catch { showText(); return; }
       drop();
       hide();
-    });
+    }, { signal: app.signal });
     if (!stay) toastTimer = setTimeout(hide, 8000);
   }
   // Every message hides the toast when it is done, whichever code showed it, so that is where the standing offer returns.
-  new MutationObserver(() => { if ($('#toast')?.hidden) offerOwed(); }).observe($('#toast'), { attributes: true, attributeFilter: ['hidden'] });
+  const toastWatch = new MutationObserver(() => { if ($('#toast')?.hidden) offerOwed(); });
+  toastWatch.observe($('#toast'), { attributes: true, attributeFilter: ['hidden'] });
+  app.cleanup(() => toastWatch.disconnect());
   // Escape is the dialog's own: cancel closes the card the way the Close button does.
-  detailEl.addEventListener('cancel', e => { e.preventDefault(); hideCard(); });
+  detailEl.addEventListener('cancel', e => { e.preventDefault(); hideCard(); }, { signal: app.signal });
 
   // The title is a draft in the dialog until Enter or an ordinary blur. A peer's newer title is
   // never overwritten by a blur: it is shown beside this tab's text, with an explicit way to win.
@@ -2998,7 +3102,7 @@ Give teams a useful starting point, with less noise and a little more room to th
       // A newer title than this note showed is shown first, never written over unseen.
       if (Data.title(card) !== note.dataset.saved) { showTitleNote(Data.title(card), tidyTitle(input.value)); return; }
       writeTitle(card, tidyTitle(input.value));
-    });
+    }, { signal: app.signal });
     note.append(msg, mine);
     $(':scope > .detail-title-field', detailEl).append(note);
   }
@@ -3043,7 +3147,7 @@ Give teams a useful starting point, with less noise and a little more room to th
     if (!e.target.matches?.('textarea[unsent="title"]')) return;
     e.preventDefault();
     commitTitle();
-  });
+  }, { signal: app.signal });
   detailEl.addEventListener('focusout', e => {
     const input = e.target;
     if (!input.matches?.('textarea[unsent="title"]')) return;
@@ -3054,7 +3158,7 @@ Give teams a useful starting point, with less noise and a little more room to th
     if (e.relatedTarget?.closest?.('.detail-close')) return;
     if (e.relatedTarget && input.parentNode.contains(e.relatedTarget)) return;
     commitTitle();
-  });
+  }, { signal: app.signal });
 
   const Detail = window.Detail = {
     card: () => detail.card,
@@ -3186,29 +3290,29 @@ Give teams a useful starting point, with less noise and a little more room to th
   // Title: the card's own h3, edited in place. Enter finishes; spaces are tidied when it loses focus.
   board.addEventListener('keydown', e => {
     if (e.key === 'Enter' && !composingKey(e) && e.target.matches('.card[route-active] > .card-title')) { e.preventDefault(); e.target.blur(); }
-  });
+  }, { signal: app.signal });
   // The title a face edit started from. The browser types straight into the saved heading, and
   // commands mode records none of that, so the finished title is written once, as one entry.
   // Only typing is that edit: a focus that never typed records nothing, so a rename a peer made
   // during it stays theirs.
-  let faceTitleFrom = null;
-  let faceTitleTyped = false;
+  // In app.memory, so a rename typed while the code changes still commits from the next version.
+  const faceTitle = (app.memory.faceTitle ??= { from: null, typed: false });
   board.addEventListener('input', e => {
-    if (e.target.matches?.('.card > .card-title')) faceTitleTyped = true;
-  });
+    if (e.target.matches?.('.card > .card-title')) faceTitle.typed = true;
+  }, { signal: app.signal });
   board.addEventListener('focusin', e => {
     const t = e.target;
     if (!t.matches?.('.card > .card-title')) return;
-    faceTitleFrom = { el: t, text: t.textContent };
-    faceTitleTyped = false;
-  });
+    faceTitle.from = { el: t, text: t.textContent };
+    faceTitle.typed = false;
+  }, { signal: app.signal });
   board.addEventListener('focusout', e => {
     const t = e.target;
     if (!t.matches?.('.card > .card-title')) return;
-    const from = faceTitleFrom?.el === t ? faceTitleFrom.text : null;
-    const typed = faceTitleTyped;
-    faceTitleFrom = null;
-    faceTitleTyped = false;
+    const from = faceTitle.from?.el === t ? faceTitle.from.text : null;
+    const typed = faceTitle.typed;
+    faceTitle.from = null;
+    faceTitle.typed = false;
     const value = [...t.childNodes].map(n => n.textContent).join(' ').replace(/[^\S\n]+/g, ' ').trim();
     if (from === null || !typed || value === from) {
       if (value !== t.textContent || t.childElementCount) setText(t, value);
@@ -3216,7 +3320,7 @@ Give teams a useful starting point, with less noise and a little more room to th
     }
     setText(t, from);
     if (!commitAction('Rename card', () => { setText(t, value); })) setText(t, value);
-  });
+  }, { signal: app.signal });
   detailEl.addEventListener('change', e => {
     const card = detail.card;
     const t = e.target;
@@ -3262,7 +3366,7 @@ Give teams a useful starting point, with less noise and a little more room to th
         if (item.hasAttribute('data-done')) item.removeAttribute('data-done'); else item.setAttribute('data-done', '');
       });
     }
-  });
+  }, { signal: app.signal });
   detailEl.addEventListener('submit', async e => {
     const form = e.target;
     const card = detail.card;
@@ -3290,7 +3394,7 @@ Give teams a useful starting point, with less noise and a little more room to th
     } else if (form.dataset.act === 'post-comment') {
       await postComment(card, form);
     }
-  });
+  }, { signal: app.signal });
   function checklistAt(el) {
     const id = el.closest('[data-checklist]')?.dataset.checklist;
     return id ? Data.checklists(detail.card).find(x => x.dataset.id === id) || null : null;
@@ -3346,7 +3450,18 @@ Give teams a useful starting point, with less noise and a little more room to th
     }
   }
 
+  // Files on their way into a card hold a code change, which would stop the editor that attaches
+  // them. An exit lets them go: nothing writes after an exit.
+  let filesInFlight = 0;
   async function addAttachmentFiles(card, files) {
+    filesInFlight++;
+    try {
+      await attachFiles(card, files);
+    } finally {
+      filesInFlight--;
+    }
+  }
+  async function attachFiles(card, files) {
     if (draftMode()) { toast('This draft can’t keep files. Add a link instead.'); return; }
     for (const file of files) {
       let href = null;
@@ -3492,7 +3607,7 @@ Give teams a useful starting point, with less noise and a little more room to th
   // n, and any control that offers it: the new card goes right after the focused one.
   registerAction('add-after-card', ({ el, card }) => {
     if (!card) {
-      const state = window.Sap ? window.Sap(app) : null;
+      const state = window.Sap ? window.Sap(appEl) : null;
       const list = focusedList() || Data.list(state ? Board.activeTab(state) : '') || Data.lists()[0];
       if (!list) return;
       return openCapture({ kind: 'card', listId: list.dataset.id, opener: el || $(':scope > .add-card', list) });
@@ -3710,19 +3825,19 @@ Give teams a useful starting point, with less noise and a little more room to th
     const act = el.dataset.act;
     const list = el.closest('.list') || (el.closest('#menu') ? Data.list($('#menu').dataset.for) : null);
     return dispatchAction(act, { el, act, event: e, card: detail.card, list });
-  });
+  }, { signal: app.signal });
   $('#file-input').addEventListener('change', e => {
     const files = [...e.target.files];
     if (detail.card && files.length) addAttachmentFiles(detail.card, files);
-  });
+  }, { signal: app.signal });
 
   /* ---------------------------------------------------------------- keyboard */
   // One guard for every board shortcut. Typing, an IME, an event something already handled
   // and a modifier key never reach a board action. Older and synthetic events drop
   // isComposing, so a control's own composition also counts as typing.
   let composing = false;
-  document.addEventListener('compositionstart', () => { composing = true; });
-  document.addEventListener('compositionend', () => { composing = false; });
+  document.addEventListener('compositionstart', () => { composing = true; }, { signal: app.signal });
+  document.addEventListener('compositionend', () => { composing = false; }, { signal: app.signal });
   const composingKey = e => e.isComposing || e.keyCode === 229 || composing;
   function isTypingEvent(event) {
     if (composingKey(event)) return true;
@@ -3737,7 +3852,7 @@ Give teams a useful starting point, with less noise and a little more room to th
   function visibleCardsOf(list) {
     if (!list) return [];
     const cards = $$(':scope > ol.cards > .card:not([cms-template])', list);
-    const state = window.Sap ? window.Sap(app) : null;
+    const state = window.Sap ? window.Sap(appEl) : null;
     if (!state) return cards;
     const f = filterOf(state);
     if (!(f.q || f.labels.size || f.members.size || f.due.size)) return cards;
@@ -3796,7 +3911,7 @@ Give teams a useful starting point, with less noise and a little more room to th
     const card = e.target?.closest?.('#board .card') || null;
     const list = card && card.closest('.list');
     lastCardFocus = card ? { card, listId: list?.dataset.id || '', at: list ? visibleCardsOf(list).indexOf(card) : -1 } : null;
-  });
+  }, { signal: app.signal });
   function restoreFocusAfterSync() {
     const last = lastCardFocus;
     if (!last || last.card.isConnected) return;
@@ -3850,13 +3965,13 @@ Give teams a useful starting point, with less noise and a little more room to th
       return;
     }
     boardKey(e);
-  });
+  }, { signal: app.signal });
 
   // Dragging changes counts and tabs; the saved DOM already moved.
   // A move another person made to the same card wins without a merge conflict when the two
   // moves went to different lists: the tab whose move lost says where the card went. A card
   // back in the list it left was undone, not lost.
-  const myMoves = new Map();
+  const myMoves = (app.memory.myMoves ??= new Map());
   function noteMyMove(card, fromId) {
     const listId = Data.listOf(card)?.dataset.id;
     if (card?.dataset.id && listId) myMoves.set(card.dataset.id, { listId, fromId, at: Date.now() });
@@ -3877,7 +3992,7 @@ Give teams a useful starting point, with less noise and a little more room to th
     if (e.detail?.item?.matches?.('.card')) noteMyMove(e.detail.item, e.detail.from?.closest?.('.list')?.dataset.id);
     if (e.detail?.to === board || e.detail?.from === board) placeBoardFurniture();
     renderCounts(); renderEmpty(); paintToastUndo(); window.clay?.save?.soon?.();
-  });
+  }, { signal: app.signal });
   // Another tab or a file edit changed the board: redraw everything from the saved data.
   document.addEventListener('clay:sync-applied', () => {
     releaseLostCapture();
@@ -3894,30 +4009,35 @@ Give teams a useful starting point, with less noise and a little more room to th
     }
     reportLostDrafts({ peer: true });
     restoreFocusAfterSync();
-  });
+  }, { signal: app.signal });
   // Card numbers are repair, and an edit session's first save is what carries it: a repair
   // made before the session's baseline is adopted would be part of that baseline and write
   // nothing. A boot that already starts in edit settles after its session enables, so the
   // session asks this flag and leaves the repair to the settle that follows it.
-  let baselineSettled = false;
+  let baselineSettled = !!app.memory.baselineSettled;
   document.addEventListener('clay:baseline-settled', () => {
-    baselineSettled = true;
+    baselineSettled = app.memory.baselineSettled = true;
     repairNumbers();
-  });
-  document.addEventListener('clay:sync-applied', repairNumbers);
-  document.addEventListener('clay:people', () => { window.Sap && window.Sap.refresh(); });
+  }, { signal: app.signal });
+  document.addEventListener('clay:sync-applied', repairNumbers, { signal: app.signal });
+  document.addEventListener('clay:people', () => { window.Sap && window.Sap.refresh(); }, { signal: app.signal });
   document.addEventListener('clay:plugin-ready', e => {
     if (e.detail?.plugin !== 'sortable') return;
+    app.memory.sort = 'ready';
     Sort.ready = true;
     paintMoveControls();
     if (!readOnly) tuneTouch();
-  });
+  }, { signal: app.signal });
   document.addEventListener('clay:plugin-failed', e => {
     if (e.detail?.plugin !== 'sortable') return;
+    app.memory.sort = 'failed';
     Sort.failed = true;
     Sort.ready = false;
     paintMoveControls();
-  });
+  }, { signal: app.signal });
+  // The sortable module announced itself to an earlier version of this code.
+  if (app.memory.sort === 'ready') Sort.ready = true;
+  if (app.memory.sort === 'failed') { Sort.failed = true; Sort.ready = false; }
 
   // A short press-and-hold starts a drag on touch, so a phone can still scroll a list.
   function tuneTouch() {
@@ -3959,6 +4079,7 @@ Give teams a useful starting point, with less noise and a little more room to th
     const comment = composerField();
     if (comment && comment.value.trim()) pending.push('comment');
     for (const input of $$('form[data-act="add-item"] input', detailEl)) if (input.value.trim()) pending.push('item');
+    if ($('#ask')?.open) pending.push('ask');
     return pending.length ? { ok: false, code: 'pending-input', pending } : null;
   }
 
@@ -3977,7 +4098,7 @@ Give teams a useful starting point, with less noise and a little more room to th
   // and detail editors, the board's own keyboard bindings and touch tuning, the attachment
   // insertion that finishes after an await — is held by one lease, so a refused exit resumes
   // the very same session and a committed one takes all of it back.
-  function editorSession() {
+  function editorSession(context) {
     const configureUndo = () => {
       const undo = window.clay?.undo;
       if (!undo?.command) return false;
@@ -3998,8 +4119,9 @@ Give teams a useful starting point, with less noise and a little more room to th
         // An explicit initial edit enables at the loader's own commit, before the plan's
         // plugins have landed, so the history settings and the recovery contexts wait for
         // the page once. A session already gone is not wired behind the exit.
+        // History starts once per edit entry: a code change while editing keeps it.
         const wire = () => {
-          configureUndo();
+          if (app.memory.undoGeneration !== context?.generation && configureUndo()) app.memory.undoGeneration = context?.generation;
           return startRecovery();
         };
         if (!wire()) window.clay?.ready?.then?.(() => { if (!readOnly) wire(); });
@@ -4018,16 +4140,18 @@ Give teams a useful starting point, with less noise and a little more room to th
         window.clay?.ready?.then?.(() => setTimeout(() => { if (!readOnly) reportLostDrafts({ stay: true }); }, 0), () => {});
       },
       // A refusal keeps the dialog, the exact text and the selection where they are.
-      quiesce() {
+      quiesce(detail) {
+        if (detail?.reason !== 'exit' && filesInFlight) return { ok: false, code: 'pending-input', pending: ['files'] };
         return pendingComposer();
       },
       resume() {},
-      dispose() {
+      // A code change keeps the open card in the address, so the next version opens it again.
+      dispose(how) {
         readOnly = true;
         enterReadMode();
         stopRecovery();
         closeCapture({ restoreFocus: false });
-        if (detail.card) hideCard();
+        if (detail.card && how?.reason !== 'code-changed') hideCard();
         renderAll();
         paintHistory();
       },
@@ -4036,89 +4160,27 @@ Give teams a useful starting point, with less noise and a little more room to th
 
   readOnly = true;
   bootReaderOnce();
-  window.Kanban = {
+  const kanbanApi = window.Kanban = {
     Data, renderAll, renderMarkdown, rid, makeCard, makeList, Maintenance,
     open: id => showCard(id), close: () => hideCard(),
     get detail() { return detail; }, get readOnly() { return readOnly; }
   };
-  // The one registration: the queue a page pushes to before the loader evaluates, so the
-  // loader can prepare this editor before input on an explicit initial edit, and start the
-  // same session on the first live switch.
-  window.clay = window.clay || {};
-  (window.clay.modeParticipants = window.clay.modeParticipants || []).push({
-    id: 'template:kanban',
-    order: 1000,
-    prepare() {
-      bootReaderOnce();
-      return editorSession();
-    },
+  const globals = { Face, Board, Detail, Kanban: kanbanApi };
+  app.cleanup(() => {
+    for (const [name, value] of Object.entries(globals)) if (window[name] === value) delete window[name];
+    clearTimeout(toastTimer);
+    stopRecovery();
+    // ClayJS's menu and its dialogs go home before the card dialog leaves the page.
+    moveMenu($('.menu-slot'));
+    for (const modal of $$(':scope > [data-clay-modal]', detailEl)) document.body.append(modal);
   });
-})();
+
+  // The editor opens with edit mode, and a code change while editing hands it to the next version in place.
+  app.editSession(editorSession, { id: 'template:kanban', order: 1000 });
+  if (app.version > 1) window.Sap?.refresh?.();
+
+});
 </script>
-<script>
-window.clayTheme = {
-  colorScheme: 'page',
-  tokens: {
-    font: "var(--font, 'Work Sans', system-ui, sans-serif)",
-    headingFont: "var(--font, 'Work Sans', system-ui, sans-serif)",
-    text: 'var(--ink, #263d4e)',
-    mutedText: 'var(--muted, #536988)',
-    background: 'var(--well, #f2f6fa)',
-    surface: 'var(--paper, #fefefd)',
-    border: 'var(--line, #e0e7ee)',
-    accent: 'var(--navy, #0c2635)',
-    accentText: 'var(--on-primary, #eef3f7)',
-    danger: 'var(--danger-bg, #a8463d)',
-    dangerText: 'var(--on-danger, #fdf6f4)',
-    radius: '7px',
-    shadow: '0 20px 65px var(--shade-dialog, #12304430)',
-    overlay: 'var(--backdrop, #17304440)',
-    buttonHeight: '36px'
-  },
-  parts: {
-    'dialog.panel': { base: { width: 'min(380px, 100%)', 'border-radius': '12px', border: '1px solid var(--line, #e0e7ee)' } },
-    'dialog.header': { base: { 'border-bottom': '0', padding: '22px 60px 0 22px' } },
-    'dialog.title': { base: { 'font-size': '17px', 'font-weight': '700', 'line-height': '1.3', 'letter-spacing': '-.4px' } },
-    'dialog.body': { base: { padding: '12px 22px 0', 'font-size': '13px', 'line-height': '1.5' } },
-    'dialog.footer': { base: { 'border-top': '0', padding: '18px 22px 22px', gap: '8px' } },
-    'dialog.close': {
-      base: { top: '12px', right: '12px', width: '36px', height: '36px', 'inline-size': '36px', 'block-size': '36px', 'border-left': '0', 'border-bottom': '0', 'border-radius': '7px', background: 'transparent', color: 'var(--muted, #536988)' },
-      hover: { background: 'var(--hover, #e9eef4)' },
-      focus: { outline: '3px solid var(--focus, #9775df)', 'outline-offset': '2px' }
-    },
-    button: {
-      base: { border: '0', 'border-radius': '7px', padding: '0 14px', 'font-size': '12px', 'font-weight': '400', 'box-shadow': 'none', background: 'transparent', color: 'var(--ink, #263d4e)' },
-      hover: { background: 'var(--hover, #e9eef4)' },
-      focus: { outline: '3px solid var(--focus, #9775df)', 'outline-offset': '2px' },
-      disabled: { opacity: '.5' }
-    },
-    'button.primary': {
-      base: { background: 'var(--navy, #0c2635)', color: 'var(--on-primary, #eef3f7)' },
-      hover: { background: 'var(--primary-hover, #25475b)' },
-      active: { background: 'var(--primary-hover, #25475b)' }
-    },
-    buttonLabel: { active: { transform: 'none', translate: 'none' } },
-    input: {
-      base: { border: '1px solid var(--field-line, #cbd6e2)', 'border-radius': '6px', padding: '8px 10px', 'min-height': '38px', 'font-size': '14px', 'box-shadow': 'none' },
-      focus: { outline: '3px solid var(--focus, #9775df)', 'outline-offset': '2px', 'border-color': 'var(--field-line, #cbd6e2)' }
-    },
-    'people.hint': { base: { 'font-size': '12px', opacity: '1' } },
-    'people.choiceLabel': { base: { 'font-size': '12px' } }
-  }
-};
-</script>
-<script>
-// The board needs both ClayJS scripts. If one never arrives, the page is marked no-clay and reads as a plain page.
-(() => {
-  const missing = () => document.documentElement.setAttribute('no-clay', '');
-  addEventListener('error', (event) => { if (event.target instanceof HTMLScriptElement && /^https:\/\/clayjs\.com\/v1\/(clay|sap)\.js/.test(event.target.src)) missing(); }, true);
-  addEventListener('DOMContentLoaded', () => { if (typeof window.clay?.ready?.then !== 'function') missing(); });
-})();
-</script>
-<script src="https://clayjs.com/v1/clay.js?plugins=sortable,people,upload,sync,unsent,menu,undo&exclude=richclay"></script>
-<script>/* The first script arrived but could not start the rest (its ready promise rejects): the same plain page. */ window.clay?.ready?.catch?.(() => document.documentElement.setAttribute('no-clay', ''));</script>
-<script src="https://clayjs.com/v1/sap.js"></script>
-<script src="https://clayjs.com/v1/clay-router.js"></script>
 <div id="api-seeds" cms-template sap-ignore hidden>
 <ol class="cards">
 <li class="card" item data-id="" data-num="" cms-template><div class="card-face"><button class="card-open" data-act="open-card" attr:data-card="item.$key"><span class="cover-img" show="Face.coverImage(item.$el)" css:img="Face.coverImageCss(item.$el)"></span><span class="cover" show="Face.cover(item.$el) && !Face.coverImage(item.$el)" attr:data-color="Face.cover(item.$el)"></span><span class="face-chips" show="Face.labels(item.$el).length" each="Face.labels(item.$el)" key="item.id"><template><span class="chip" attr:data-color="item.color" text="item.name"></span></template></span><span class="face-title" text="Face.title(item.$el)"></span><span class="face-bottom" show="Face.hasBottom(item.$el)"><span class="badges"><span class="due-slot" clay="freeze" show="Face.due(item.$el)" effect="Face.paintDue(el, item.$el)"></span><span class="badge" title="Has a description" show="Face.hasDesc(item.$el)"><svg aria-hidden="true"><use href="#i-description"/></svg></span><span class="badge" title="Checklist" show="Face.checklist(item.$el).total" class:all-done="Face.checklist(item.$el).allDone"><svg aria-hidden="true"><use href="#i-checklist"/></svg><span text="Face.checklist(item.$el).text"></span></span><span class="badge" title="Comments" show="Face.comments(item.$el)"><svg aria-hidden="true"><use href="#i-comment"/></svg><span text="Face.comments(item.$el)"></span></span><span class="badge" title="Attachments" show="Face.files(item.$el)"><svg aria-hidden="true"><use href="#i-attachment"/></svg><span text="Face.files(item.$el)"></span></span></span><span class="avatars" clay="freeze" show="Face.members(item.$el).length" effect="Face.paintAvatars(el, item.$el)"></span></span></button></div><h3 class="card-title" editmode:contenteditable contenteditable="plaintext-only"></h3><div class="card-desc"></div><section class="checklist" data-id="" cms-template><h4></h4><ul class="checklist-items"><li data-id="" cms-template></li></ul></section><ul class="attachments"><li data-id="" cms-template><a href="" data-kind=""></a></li></ul><ol class="comments"><li data-id="" data-at="" cms-template></li></ol></li>

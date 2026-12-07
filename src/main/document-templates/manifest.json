@@ -16,8 +16,8 @@
     "description": "Move work across lists on a simple board you can share by link.",
     "thumbnail": "thumbnails/kanban.svg",
     "listed": true,
-    "bytes": 267283,
-    "sha256": "506a441ba1943edb9e2d6f6bb7fee820841d4062a2beb72ff7500432733fb4aa"
+    "bytes": 272514,
+    "sha256": "37da5a56e82d015d4d5b38fd5ab2a97c66f6ca6586173f63e5a9079154df1dd0"
   },
   {
     "id": "journal",
@@ -26,8 +26,8 @@
     "description": "A private journal with search, tags and Markdown export.",
     "thumbnail": "thumbnails/journal.svg",
     "listed": false,
-    "bytes": 323460,
-    "sha256": "6e570613c055663cb4ae2d4ab08188eded29f2efe363e547050dba1beef31938"
+    "bytes": 330722,
+    "sha256": "3c9dae3e457db21245f21df3b2d7dddd8cb286b6f13c1c1b4100a177556c6a8f"
   },
   {
     "id": "freelance-rate-calculator",
@@ -36,8 +36,8 @@
     "description": "Stop undercharging. This free freelance rate calculator turns your real living costs, business expenses, and tax rate into the hourly rate you need to charge.",
     "thumbnail": "thumbnails/freelance-rate-calculator.svg",
     "listed": true,
-    "bytes": 111193,
-    "sha256": "c0150c5ddf52793ba9a83bed643e842b3649022c516c466c8f2db7b748782201"
+    "bytes": 111690,
+    "sha256": "df7dbcb8484aaa4e44f1a61575fc6a968c6f0ce05caf842d83da5135c8e36ff9"
   },
   {
     "id": "blockeditor",
@@ -46,8 +46,18 @@
     "description": "A page for writing, tables, checklists and boards. Starts nearly empty.",
     "thumbnail": "thumbnails/blockeditor.svg",
     "listed": true,
-    "bytes": 18764,
-    "sha256": "a52b326261d80fe18207ed236288d8cad2e3798a834d22e244c025a0977533c4"
+    "bytes": 19053,
+    "sha256": "8a1ee7b22a6324af04f8b76970f28d7a3af2ffe0df61ec610e79f82e11e4c2de"
+  },
+  {
+    "id": "screenplay",
+    "file": "screenplay.html",
+    "name": "Screenplay",
+    "description": "A free screenplay editor in one HTML file. Format standard US Letter script pages as you type, plan acts and characters, and export PDF, Fountain, or FDX.",
+    "thumbnail": "thumbnails/screenplay.svg",
+    "listed": true,
+    "bytes": 515905,
+    "sha256": "60359513c255d6461913831da35a4463f17eb0a3f624d8fdd453f861fd3ffa6e"
   },
   {
     "id": "devlog",
@@ -56,8 +66,8 @@
     "description": "A development log of dated posts.",
     "thumbnail": "thumbnails/devlog.svg",
     "listed": false,
-    "bytes": 94487,
-    "sha256": "1be01308f8874b0435740938a888e3a1cf4351fe705e36267787d9dfd71a4d75"
+    "bytes": 94578,
+    "sha256": "cebf7cc05b631ef0fcd96e166771e02e68ece9d78a642f6f511d75b8a1d1ea7a"
   },
   {
     "id": "landing",
@@ -66,7 +76,7 @@
     "description": "A one-page site for a product or project.",
     "thumbnail": "thumbnails/landing.svg",
     "listed": false,
-    "bytes": 187889,
-    "sha256": "b1b94d6eb579f98f473378065758396cf20db2e688e36030f3462cdcf486df52"
+    "bytes": 188425,
+    "sha256": "220ad635eba42f8f4cafc14071b9f60a750cd87eaa16560486e885b82c38de42"
   }
 ]

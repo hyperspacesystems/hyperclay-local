@@ -1384,12 +1384,12 @@
   <script type="module">
     import { computePosition, offset, flip, shift, autoUpdate } from 'https://cdn.jsdelivr.net/npm/@floating-ui/dom@1.6.3/+esm';
 
-    // A live-sync morph can re-insert this tag, which re-evaluates the module and
-    // would give every editable a second handle and every window a second listener.
-    if (!window.__landingEditorBooted) {
-      window.__landingEditorBooted = true;
-
-      await clay.ready;
+    // Each run of this module is a version of the landing editor. A changed copy (live
+    // sync, or the file changing on disk) starts the next version, and ClayJS stops this
+    // one first: its listeners go with app.signal and the cleanup below removes its
+    // handles and any open editor. clay.start runs this after clay.ready.
+    clay.start('landing-editor', async (app) => {
+      const { signal } = app;
       await clay.loaded.ui;
 
       // Transient editing chrome. Handles, popovers and the file input carry
@@ -1405,7 +1405,7 @@
       clay.addDocumentTransform?.(root => {
         root.querySelectorAll('.highlight-editable').forEach(el => el.classList.remove('highlight-editable'));
         root.removeAttribute('data-scrolling');
-      });
+      }, { signal });
 
       const heroIconsMapping = {
         "academic-cap": ["degree", "diploma", "graduation", "hat", "school", "university", ],
@@ -2019,13 +2019,13 @@
         announce('Action redone');
       }
 
-      undoBtn.addEventListener('click', undo);
-      redoBtn.addEventListener('click', redo);
+      undoBtn.addEventListener('click', undo, { signal });
+      redoBtn.addEventListener('click', redo, { signal });
 
       // Toggle edit mode
       editModeBtn.addEventListener('click', () => {
         clay.toggleEditMode();
-      });
+      }, { signal });
 
       // Keyboard shortcuts for Undo/Redo
       document.addEventListener('keydown', (e) => {
@@ -2039,7 +2039,7 @@
           e.preventDefault();
           redo();
         }
-      });
+      }, { signal });
 
 
       // --- Utility Functions ---
@@ -2125,8 +2125,8 @@
         };
 
         // Use capture phase for mousedown to catch clicks on elements that might stop propagation
-        document.addEventListener('mousedown', handleOutsideClick, true);
-        document.addEventListener('keydown', handleEscapeKey);
+        document.addEventListener('mousedown', handleOutsideClick, { capture: true, signal });
+        document.addEventListener('keydown', handleEscapeKey, { signal });
 
         // Return cleanup function
         return () => {
@@ -2516,7 +2516,7 @@
             } else {
               showTextPopover(target, handle);
             }
-          });
+          }, { signal });
         });
       }
 
@@ -2554,7 +2554,7 @@
           }
         }
         // Clicking anywhere else is handled by the setupPopoverCloseListeners function
-      });
+      }, { signal });
 
       // Re-initialize or reposition on resize
       // Debounce resize handler for performance
@@ -2577,12 +2577,20 @@
             );
           }
         }, 150); // Adjust debounce delay as needed
-      });
+      }, { signal });
 
 
       // --- Initial Run ---
       initInlineEditor();
       updateUndoRedoButtons(); // Set initial state of buttons
+      app.cleanup?.(() => {
+        handles.forEach(({ handleElement, cleanupAutoUpdate }) => {
+          cleanupAutoUpdate();
+          handleElement.remove();
+        });
+        handles.clear();
+        destroyActivePopover();
+      });
 
       // Listen for tab visibility changes to highlight editable elements when tab becomes active
       document.addEventListener('visibilitychange', () => {
@@ -2590,7 +2598,7 @@
           // Tab is now active/visible
           highlightAllEditableElements();
         }
-      });
+      }, { signal });
 
       // Function to highlight all editable elements temporarily
       function highlightAllEditableElements() {
@@ -2641,8 +2649,8 @@
        scrollThrottleTimeout = setTimeout(() => {
          isScrollThrottled = false;
        }, 200);
-      });
-    }
+      }, { signal });
+    });
   </script>
 
   <script src="/public/js/forms/form-check.js"></script>

@@ -9,7 +9,6 @@
 <html lang="en" autosave clay-mode-switch="live" opens-in="edit">
 <head>
 <meta charset="utf-8">
-<meta name="clay-signature" content="v1 key=ecosystem-2026-11 app=journal version=1.6.2 sig=SzoaeOYn7ga0QKecxm6KZ_Ub8hVb4EyZBug3IVfWcLOFsrGFdeUKsNo1dJTQfksNfTNEWmFtmh54-yQCtWjpDg">
 <!--
 This file is free and open source under the MIT No Attribution license (MIT-0).
 
@@ -31,7 +30,7 @@ CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFT
 OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 -->
 <meta name="hyper-source" content="https://hyperclay.com/templates/journal/owned/latest.html">
-<meta name="hyper-version" content="1.6.2">
+<meta name="hyper-version" content="1.7.0">
 <meta name="clay-template" content="journal owned">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Journal</title>
@@ -781,13 +780,14 @@ button.tb-value:hover { color: var(--blue); }
 :root:not([editmode="true"]) #entries { display: none; }
 :root:not([editmode="true"]) .reader { display: block; }
 :root:not([editmode="true"]) #dateValue { pointer-events: none; }
-.no-clay #entries { display: flex !important; }
-.no-clay .desk-scroll { display: block !important; }
-.no-clay .entries > .entry { display: block; padding: 20px 28px; border-bottom: 1px solid var(--line); white-space: pre-wrap; font-family: var(--mono); }
-.no-clay .entries > .entry::before { content: attr(data-date); display: block; margin-bottom: 8px; font: 500 11px/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-3); }
-.no-clay .entry-source { margin: 0; white-space: pre-wrap; font: inherit; }
-.no-clay .entries > .entry[data-deleted-at]:not([data-deleted-at=""]) { display: none !important; }
-.no-clay :is(.reader, .tb-slot, .sheet-empty, .writer, #calBtn) { display: none !important; }
+:is(.no-clay, :root:has(> body > .clay-outdated)) #entries { display: flex !important; }
+:is(.no-clay, :root:has(> body > .clay-outdated)) .desk-scroll { display: block !important; }
+:is(.no-clay, :root:has(> body > .clay-outdated)) .entries > .entry { display: block; padding: 20px 28px; border-bottom: 1px solid var(--line); white-space: pre-wrap; font-family: var(--mono); }
+:is(.no-clay, :root:has(> body > .clay-outdated)) .entries > .entry::before { content: attr(data-date); display: block; margin-bottom: 8px; font: 500 11px/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-3); }
+:is(.no-clay, :root:has(> body > .clay-outdated)) .entry-source { margin: 0; white-space: pre-wrap; font: inherit; }
+:is(.no-clay, :root:has(> body > .clay-outdated)) .entries > .entry[data-deleted-at]:not([data-deleted-at=""]) { display: none !important; }
+:is(.no-clay, :root:has(> body > .clay-outdated)) :is(.reader, .tb-slot, .sheet-empty, .writer, #calBtn) { display: none !important; }
+.clay-outdated { position: sticky; top: 0; z-index: 20; margin: 0; padding: 12px 28px; border-bottom: 1px solid var(--line); background: var(--accent-soft); color: var(--ink); font: 500 13px/1.45 var(--sans); }
 .vh { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* ------------------------------------------------ print: the canonical records and their dates, never the screen
@@ -2270,7 +2270,17 @@ body .strip-journal .sj-line {
   try {
     const file = location.pathname.replace(/\/{2,}/g, '/').match(/^(.*?\/[^/]+\.(?:html|htmlclay))(?:\/|$)/i);
     const path = file && file[1].toLowerCase() !== '/index.html' ? file[1] : '/';
-    const hinted = named(JSON.parse(localStorage.getItem(`clay:visitor-drafts:${slot}@${path}`))?.data?.look);
+    const draft = JSON.parse(localStorage.getItem(`clay:visitor-drafts:${slot}@${path}`));
+    if (!draft) return;
+    const hold = document.createElement('style');
+    hold.setAttribute('clay', 'editor-ui');
+    hold.setAttribute('clay-draft-hold', '');
+    hold.textContent = 'body { visibility: hidden }';
+    document.head.append(hold);
+    const show = () => hold.remove();
+    document.addEventListener('clay:ready', () => Promise.resolve(window.clay?.blockeditor?.ready).then(show, show), { once: true });
+    setTimeout(show, 3000);
+    const hinted = named(draft.data?.look);
     if (!hinted || hinted.getAttribute('media') !== 'not all') return;
     const hint = document.createElement('style');
     hint.setAttribute('clay', 'editor-ui');
@@ -2572,16 +2582,54 @@ const words = text.trim().split(/\s+/).length;
   </div>
 </div>
 
+<script src="https://clayjs.com/v1/clay.js?plugins=sync,bind-text,menu,upload&exclude=richclay"></script>
+<script src="https://clayjs.com/v1/sap.js"></script>
+<script src="https://clayjs.com/v1/clay-router.js"></script>
 <script>
-(() => {
+document.documentElement.classList.remove('no-editor');
+if (typeof window.clay?.start !== 'function') document.documentElement.classList.add('no-clay');
+// clay.js arrived but could not start the rest (its ready promise rejects): the same plain page.
+window.clay?.ready?.catch?.(() => document.documentElement.classList.add('no-clay'));
+</script>
+<script>
+// The Journal runs as a clay.start version: a changed copy of this script stops the running one
+// and starts in its place with no reload. A page whose ClayJS never arrived still reads: the Journal
+// runs once, read only, with a handle that never stops.
+((journal) => {
+  if (typeof window.clay?.start === 'function') return window.clay.start('journal', journal);
+  window.clay ??= {};
+  journal({
+    name: 'journal',
+    version: 1,
+    memory: {},
+    signal: new AbortController().signal,
+    cleanup() {},
+    editorUI(el) {
+      const tokens = (el.getAttribute('clay') || '').split(/\s+/).filter(Boolean);
+      if (!tokens.includes('editor-ui')) el.setAttribute('clay', [...tokens, 'editor-ui'].join(' '));
+      return el;
+    },
+    editSession() {},
+  });
+})((app) => {
   'use strict';
-  if (window.Journal) return;
-  document.documentElement.classList.remove('no-editor');
+
+  // A ClayJS before 1.31 (a desktop app that has not updated yet) runs this after the page has started
+  // and passes clay, which has no editor call. Show the saved entries as a plain page with a notice, and touch nothing that saves.
+  if (typeof app.editSession !== 'function') {
+    const notice = document.createElement('p');
+    notice.className = 'clay-outdated';
+    notice.setAttribute('clay', 'editor-ui');
+    notice.setAttribute('role', 'status');
+    notice.textContent = 'This journal is open for reading only. Update HTML Clay or Hyperclay Local to edit it.';
+    document.body.prepend(notice);
+    return;
+  }
 
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const store = $('#entries');
-  const app = $('.app');
+  const appEl = $('.app');
   const desk = $('#deskScroll');
   const list = $('#list');
   const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
@@ -2680,7 +2728,7 @@ const words = text.trim().split(/\s+/).length;
   const nowISO = () => { const d = new Date(); return `${ymd(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; };
   const touch = a => { if (!canWrite()) return; a.dataset.updated = nowISO(); };
   const isTrashed = a => !!a.getAttribute('data-deleted-at');
-  const createdHere = new Set();
+  const createdHere = (app.memory.createdHere ??= new Set());
   let openDate = null;
   const clipTitle = t => (t.length > 60 ? t.slice(0, 58) + '…' : t);
   const parseDay = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
@@ -2807,7 +2855,7 @@ const words = text.trim().split(/\s+/).length;
     // page preparing an editor paints its field instead.
     function start() {
       wirePictures($('#reader'));
-      $('#reader').addEventListener('click', e => { const b = e.target.closest('[data-day]'); if (b) chooseDay(b.dataset.day); });
+      $('#reader').addEventListener('click', e => { const b = e.target.closest('[data-day]'); if (b) chooseDay(b.dataset.day); }, { signal: app.signal });
       if (!reading()) return;
       load().then(() => { if (reading()) render(readable(), true); }, () => {});
     }
@@ -3247,23 +3295,23 @@ const words = text.trim().split(/\s+/).length;
   /* ---------------------------------------------------------------- focus: the open page alone, per tab, never saved */
   const Focus = (() => {
     const btn = $('#focusBtn');
-    const on = () => !!window.clay?.ephemeral?.has(app, 'focus');
+    const on = () => !!window.clay?.ephemeral?.has(appEl, 'focus');
     function set(value) {
       if (!window.clay?.ephemeral || (value && PHONE.matches)) return;
-      window.clay.ephemeral.toggle(app, 'focus', value);
+      window.clay.ephemeral.toggle(appEl, 'focus', value);
       btn.setAttribute('aria-pressed', String(value));
       saveUI();
       if (window.clay?.menu?.embedded) window.clay.menu.addItem({ id: 'journal.focus', section: 'start', label: value ? 'Exit focus' : 'Focus', run: () => set(!on()) });
     }
-    btn.addEventListener('click', () => set(!on()));
+    btn.addEventListener('click', () => set(!on()), { signal: app.signal });
     return { on, set };
   })();
 
   const Search = (() => {
     const box = () => $('#q');
-    const isOpen = () => !!window.clay?.ephemeral?.has(app, 'search');
+    const isOpen = () => !!window.clay?.ephemeral?.has(appEl, 'search');
     function set(value) {
-      window.clay?.ephemeral?.toggle(app, 'search', value);
+      window.clay?.ephemeral?.toggle(appEl, 'search', value);
       $('#searchBtn').setAttribute('aria-expanded', String(value));
     }
     function open() {
@@ -3274,36 +3322,36 @@ const words = text.trim().split(/\s+/).length;
     function closeIfEmpty() {
       if (!box().value) set(false);
     }
-    $('#searchBtn').addEventListener('mousedown', e => e.preventDefault());
+    $('#searchBtn').addEventListener('mousedown', e => e.preventDefault(), { signal: app.signal });
     $('#searchBtn').addEventListener('click', () => {
       if (isOpen() && !box().value) set(false);
       else open();
-    });
-    box().addEventListener('blur', closeIfEmpty);
+    }, { signal: app.signal });
+    box().addEventListener('blur', closeIfEmpty, { signal: app.signal });
     return { open, set, closeIfEmpty };
   })();
 
   const Filters = (() => {
-    const isOpen = () => !!window.clay?.ephemeral?.has(app, 'filters');
+    const isOpen = () => !!window.clay?.ephemeral?.has(appEl, 'filters');
     function set(value) {
-      window.clay?.ephemeral?.toggle(app, 'filters', value);
+      window.clay?.ephemeral?.toggle(appEl, 'filters', value);
       $('#filterBtn').setAttribute('aria-expanded', String(value));
       if (!value && calendarOpen()) closeCalendar();
     }
-    $('#filterBtn').addEventListener('click', () => set(!isOpen()));
+    $('#filterBtn').addEventListener('click', () => set(!isOpen()), { signal: app.signal });
     document.addEventListener('mousedown', e => {
       if (isOpen() && !e.target.closest('#filterPop, #filterBtn')) set(false);
-    });
+    }, { signal: app.signal });
     return { isOpen, set };
   })();
 
   function resetPage() {
-    try { if (window.Sap) Sap(app).shown = ''; } catch {}
+    try { if (window.Sap) Sap(appEl).shown = ''; } catch {}
   }
 
   function rangeNow() {
     try {
-      const s = window.Sap ? Sap(app) : null;
+      const s = window.Sap ? Sap(appEl) : null;
       return { from: (s && s.from) || '', to: (s && s.to) || '' };
     } catch { return { from: '', to: '' }; }
   }
@@ -3338,14 +3386,14 @@ const words = text.trim().split(/\s+/).length;
     const to = $('#toInput').value;
     if (!validRange(from, to)) return;
     rangeError('');
-    try { if (window.Sap) { const s = Sap(app); s.from = from; s.to = to; s.calendarMonth = ''; } } catch {}
+    try { if (window.Sap) { const s = Sap(appEl); s.from = from; s.to = to; s.calendarMonth = ''; } } catch {}
     list.scrollTop = 0;
     resetPage();
   }
 
   function clearDates() {
     rangeError('');
-    try { if (window.Sap) { const s = Sap(app); s.from = ''; s.to = ''; s.calendarMonth = ''; } } catch {}
+    try { if (window.Sap) { const s = Sap(appEl); s.from = ''; s.to = ''; s.calendarMonth = ''; } } catch {}
     syncRangeInputs();
     list.scrollTop = 0;
     resetPage();
@@ -3373,7 +3421,7 @@ const words = text.trim().split(/\s+/).length;
   function clearFilters() {
     const q = $('#q');
     if (q.value) { q.value = ''; q.dispatchEvent(new Event('input', { bubbles: true })); }
-    try { if (window.Sap) { const s = Sap(app); s.tag = ''; s.from = ''; s.to = ''; s.calendarMonth = ''; } } catch {}
+    try { if (window.Sap) { const s = Sap(appEl); s.tag = ''; s.from = ''; s.to = ''; s.calendarMonth = ''; } } catch {}
     rangeError('');
     syncRangeInputs();
     resetPage();
@@ -3411,7 +3459,7 @@ const words = text.trim().split(/\s+/).length;
     let selected = null;
     let hint = 'Start writing. The first line becomes the heading.';
     function start() {
-      mount.innerHTML = `<div class="overtype-container" data-theme="journal"><div class="overtype-wrapper"><textarea class="overtype-input" autocomplete="off" spellcheck="true" placeholder="${hint}"></textarea></div></div>`;
+      mount.innerHTML = `<div class="overtype-container" data-theme="journal"><div class="overtype-wrapper"><textarea class="overtype-input" name="journal-entry" autocomplete="off" spellcheck="true" placeholder="${hint}"></textarea></div></div>`;
       Object.assign(ta().style, {
         fontFamily: FONT, fontSize: '16px', lineHeight: `${LINE() / 16}`, padding: editorPadding(),
         display: 'block', width: '100%', border: '0', outline: 'none', resize: 'none',
@@ -3451,8 +3499,8 @@ const words = text.trim().split(/\s+/).length;
     }
     function stageOn(el) {
       if (!el) return;
-      el.addEventListener('input', () => Recovery.typed());
-      el.addEventListener('blur', () => Recovery.flush());
+      el.addEventListener('input', () => Recovery.typed(), { signal: app.signal });
+      el.addEventListener('blur', () => Recovery.flush(), { signal: app.signal });
     }
     // Admission belongs to the session, not to the field: a quiesced exit stops new input while
     // the field keeps every character the person already typed.
@@ -3499,7 +3547,7 @@ const words = text.trim().split(/\s+/).length;
     }
     function enhance({ default: OverType, toolbarButtons: buttons }) {
       if (binding?.composing()) {
-        mount.addEventListener('compositionend', () => enhance({ default: OverType, toolbarButtons: buttons }), { once: true });
+        mount.addEventListener('compositionend', () => enhance({ default: OverType, toolbarButtons: buttons }), { once: true, signal: app.signal });
         return;
       }
       const el = ta();
@@ -3509,6 +3557,8 @@ const words = text.trim().split(/\s+/).length;
       [overtype] = new OverType(mount, { ...editorOptions(), toolbarButtons: pickButtons(buttons) });
       document.querySelector('style.overtype-styles')?.setAttribute('clay', 'editor-ui');
       const now = ta();
+      // The name is how a code change finds this field in the next version's editor.
+      now.setAttribute('name', 'journal-entry');
       if (now !== el) { now.value = el.value; binding.attach(now); stageOn(now); }
       if (focused) { now.focus(); now.setSelectionRange(a, b); }
       RecordPresence.reconcile();
@@ -3732,18 +3782,25 @@ const words = text.trim().split(/\s+/).length;
     function start(writerContainer) {
       if (started) return;
       started = true;
-      writerContainer.addEventListener('focusin', reconcile, true);
-      writerContainer.addEventListener('focusout', soon, true);
-      document.addEventListener('visibilitychange', reconcile);
-      window.addEventListener('blur', reconcile);
-      window.addEventListener('focus', reconcile);
-      window.addEventListener('pagehide', () => { if (facade && capable && typeof sentId === 'string') facade.setTarget(null); sentId = UNSENT; });
-      document.addEventListener('clay:presence-ready', reconcile);
-      document.addEventListener('clay:modechange', () => { reconcile(); PresenceBadges.refresh(); });
+      writerContainer.addEventListener('focusin', reconcile, { capture: true, signal: app.signal });
+      writerContainer.addEventListener('focusout', soon, { capture: true, signal: app.signal });
+      document.addEventListener('visibilitychange', reconcile, { signal: app.signal });
+      window.addEventListener('blur', reconcile, { signal: app.signal });
+      window.addEventListener('focus', reconcile, { signal: app.signal });
+      window.addEventListener('pagehide', () => { if (facade && capable && typeof sentId === 'string') facade.setTarget(null); sentId = UNSENT; }, { signal: app.signal });
+      document.addEventListener('clay:presence-ready', reconcile, { signal: app.signal });
+      document.addEventListener('clay:modechange', () => { reconcile(); PresenceBadges.refresh(); }, { signal: app.signal });
       attach();
     }
 
-    return { start, reconcile };
+    // A stopped version lets go of the roster; the next one attaches its own.
+    function stop() {
+      if (unsubscribe) unsubscribe();
+      unsubscribe = null;
+      facade = null;
+    }
+
+    return { start, reconcile, stop };
   })();
 
   /* ---------------------------------------------------------------- image references: the one Markdown form the Journal writes,
@@ -3830,7 +3887,7 @@ const words = text.trim().split(/\s+/).length;
       if (!button || !root.contains(button)) return;
       const ask = button.closest('.image-ask');
       ask.replaceWith(pictureEl(ask.dataset.src, ask.dataset.alt || ''));
-    });
+    }, { signal: app.signal });
     root.addEventListener('error', e => {
       const img = e.target;
       if (!(img instanceof HTMLImageElement)) return;
@@ -3838,7 +3895,7 @@ const words = text.trim().split(/\s+/).length;
       label.className = 'image-ref image-failed';
       label.textContent = `Image could not load: ${img.alt || 'image'}`;
       (img.closest('a.image') || img).replaceWith(label);
-    }, true);
+    }, { capture: true, signal: app.signal });
   }
 
   /* ---------------------------------------------------------------- uploaded links: a completed upload's address, kept in this browser
@@ -3908,7 +3965,16 @@ const words = text.trim().split(/\s+/).length;
         offerRecovered(payload, kept);
       }
     }
-    return { start, keep, drop, list: () => channel ? channel.list() : Promise.resolve({ ok: false, records: [] }) };
+    // A stopped version gives the channel back at once, so the next one registers the same name and
+    // takes over what this one kept.
+    function dispose() {
+      const kept = channel;
+      channel = null;
+      pending.clear();
+      staged.clear();
+      if (kept) { try { kept.dispose().catch(() => {}); } catch {} }
+    }
+    return { start, keep, drop, dispose, list: () => channel ? channel.list() : Promise.resolve({ ok: false, records: [] }) };
   })();
 
   /* ---------------------------------------------------------------- archive moves: a year's records this browser has
@@ -4011,7 +4077,14 @@ const words = text.trim().split(/\s+/).length;
       starting.catch(() => {}).then(() => { if (!channel) starting = null; });
       return starting;
     }
-    return { start, stage, discard, listen, awaiting, describe, pending: () => [...pending].map(([moveId, payload]) => ({ moveId, payload })) };
+    function dispose() {
+      const kept = channel;
+      channel = null;
+      starting = null;
+      watchers.clear();
+      if (kept) { try { kept.dispose().catch(() => {}); } catch {} }
+    }
+    return { start, stage, discard, listen, awaiting, describe, dispose, pending: () => [...pending].map(([moveId, payload]) => ({ moveId, payload })) };
   })();
 
   /* ---------------------------------------------------------------- pictures: an image pasted or dropped into the editor
@@ -4025,6 +4098,8 @@ const words = text.trim().split(/\s+/).length;
     const queue = [];
     const live = new Set();
     let running = false;
+    // Uploads whose picture is still landing (recorded, then inserted or offered).
+    let landing = 0;
     let tray = null;
     const imagesOf = list => [...(list || [])].filter(f => f && /^image\//.test(f.type || ''));
     const drafting = () => document.documentElement.getAttribute('draftmode') === 'true';
@@ -4041,7 +4116,7 @@ const words = text.trim().split(/\s+/).length;
       tray = document.createElement('div');
       tray.className = 'pictures';
       tray.setAttribute('clay', 'editor-ui');
-      $('#writer').after(tray);
+      $('#writer').after(app.editorUI(tray));
       return tray;
     }
     // Inside the editor: claims an event that carries image files, before the outer import
@@ -4095,7 +4170,10 @@ const words = text.trim().split(/\s+/).length;
           if (snapshot.state === 'succeeded' && !seen.has(snapshot.attempt)) {
             seen.add(snapshot.attempt);
             const upload = snapshot.result?.uploads?.[0];
-            if (upload && typeof upload.url === 'string' && !job.record) uploaded(job, upload);
+            if (upload && typeof upload.url === 'string' && !job.record) {
+              landing++;
+              uploaded(job, upload).finally(() => { landing--; });
+            }
           }
           if (!settled && snapshot.state !== 'uploading') { settled = true; resolve(); }
         });
@@ -4189,7 +4267,7 @@ const words = text.trim().split(/\s+/).length;
       const b = document.createElement('button');
       b.type = 'button';
       b.textContent = label;
-      b.addEventListener('click', run);
+      b.addEventListener('click', run, { signal: app.signal });
       return b;
     }
     function offer(job, { refused = false, inserted = false } = {}) {
@@ -4250,7 +4328,8 @@ const words = text.trim().split(/\s+/).length;
       live.add(job);
       offer(job);
     }
-    return { claim, refuseOutside, supported, refreshOffers, start: () => { if (ready()) { Links.start(recovered); ArchiveMoves.start(); } } };
+    const uploading = () => running || queue.length > 0 || landing > 0;
+    return { claim, refuseOutside, supported, refreshOffers, uploading, start: () => { if (ready()) { Links.start(recovered); ArchiveMoves.start(); } } };
   })();
 
   /* ---------------------------------------------------------------- the picture strip: the open entry's pictures, under the editor.
@@ -4265,7 +4344,7 @@ const words = text.trim().split(/\s+/).length;
       el = document.createElement('div');
       el.className = 'image-strip';
       el.setAttribute('clay', 'editor-ui');
-      $('#writer').after(el);
+      $('#writer').after(app.editorUI(el));
       wirePictures(el);
       return el;
     }
@@ -4340,8 +4419,8 @@ const words = text.trim().split(/\s+/).length;
       el.addEventListener('click', e => {
         const b = e.target.closest('[data-starter]');
         if (b) use(b.dataset.starter);
-      });
-      $('#writer').before(el);
+      }, { signal: app.signal });
+      $('#writer').before(app.editorUI(el));
       return el;
     }
     const templates = open => Entries.live().filter(a => a !== open && summary({ body: Entries.body(a), $el: a }).tags.includes('template'));
@@ -4393,8 +4472,10 @@ const words = text.trim().split(/\s+/).length;
     const stagedHere = new Set();
     let pendingConflicts = 0;
     let unregisterContext = null;
+    let unsubscribeService = null;
     const bases = new Map();
-    const transfers = new Map();
+    // In app.memory, so a save that finishes after a code change still dismisses what was kept.
+    const transfers = (app.memory.recoveryTransfers ??= new Map());
 
     function readEntry(el) {
       return {
@@ -4531,7 +4612,7 @@ const words = text.trim().split(/\s+/).length;
       panelEl.setAttribute('clay', 'editor-ui');
       panelEl.setAttribute('aria-label', 'Recovered writing');
       panelEl.hidden = true;
-      $('#writer').before(panelEl);
+      $('#writer').before(app.editorUI(panelEl));
       return panelEl;
     }
 
@@ -4539,7 +4620,7 @@ const words = text.trim().split(/\s+/).length;
       const button = document.createElement('button');
       button.type = 'button';
       button.textContent = label;
-      button.addEventListener('click', () => { Promise.resolve(run()).catch(() => {}); });
+      button.addEventListener('click', () => { Promise.resolve(run()).catch(() => {}); }, { signal: app.signal });
       return button;
     }
 
@@ -4656,10 +4737,10 @@ const words = text.trim().split(/\s+/).length;
       downloadBtn.className = 'chip-btn';
       downloadBtn.textContent = 'Download text';
       downloadBtn.hidden = true;
-      copyBtn.addEventListener('click', () => copyText(Editor.text()));
-      downloadBtn.addEventListener('click', () => downloadText(document.title, Editor.text()));
+      copyBtn.addEventListener('click', () => copyText(Editor.text()), { signal: app.signal });
+      downloadBtn.addEventListener('click', () => downloadText(document.title, Editor.text()), { signal: app.signal });
       statusEl.append(dot, labelEl, copyBtn, downloadBtn);
-      $('#save').before(statusEl);
+      $('#save').before(app.editorUI(statusEl));
       return statusEl;
     }
 
@@ -4689,7 +4770,7 @@ const words = text.trim().split(/\s+/).length;
       statusBar();
       rememberAll();
       if (typeof entries.subscribe === 'function') entries.subscribe(() => paintStatus());
-      if (typeof service.subscribe === 'function') service.subscribe(() => paintStatus());
+      if (typeof service.subscribe === 'function') unsubscribeService = service.subscribe(() => paintStatus());
       if (window.clay.conflicts && typeof window.clay.conflicts.registerContext === 'function') {
         unregisterContext = window.clay.conflicts.registerContext(contextOf);
       }
@@ -4747,6 +4828,8 @@ const words = text.trim().split(/\s+/).length;
     function dispose() {
       if (typeof unregisterContext === 'function') unregisterContext();
       unregisterContext = null;
+      if (typeof unsubscribeService === 'function') unsubscribeService();
+      unsubscribeService = null;
       const service = entries;
       entries = null;
       if (!service) return Promise.resolve({ ok: true, stored: [] });
@@ -4788,7 +4871,7 @@ const words = text.trim().split(/\s+/).length;
       const button = document.createElement('button');
       button.type = 'button';
       button.textContent = action.label;
-      button.addEventListener('click', () => { const run = action.run; clearNote(); run(); });
+      button.addEventListener('click', () => { const run = action.run; clearNote(); run(); }, { signal: app.signal });
       el.append(button);
     }
     if (text) {
@@ -4797,16 +4880,16 @@ const words = text.trim().split(/\s+/).length;
       copy.textContent = 'Copy your version';
       copy.addEventListener('click', async () => {
         try { await navigator.clipboard.writeText(text); copy.textContent = 'Copied'; } catch {}
-      });
+      }, { signal: app.signal });
       el.append(copy);
     }
     const dismiss = document.createElement('button');
     dismiss.type = 'button';
     dismiss.className = 'note-close';
     dismiss.textContent = 'Dismiss';
-    dismiss.addEventListener('click', clearNote);
+    dismiss.addEventListener('click', clearNote, { signal: app.signal });
     el.append(dismiss);
-    $('#sheet').append(el);
+    $('#sheet').append(app.editorUI(el));
     noteEl = el;
   }
 
@@ -4838,9 +4921,9 @@ const words = text.trim().split(/\s+/).length;
       const id = open && open.dataset.id;
       el.hidden = true;
       if (id) restoreEntry(id);
-    });
+    }, { signal: app.signal });
     el.append(restore);
-    $('#writer').before(el);
+    $('#writer').before(app.editorUI(el));
     peerBarEl = el;
     return el;
   }
@@ -4887,7 +4970,7 @@ const words = text.trim().split(/\s+/).length;
   PHONE.addEventListener('change', () => {
     if (PHONE.matches && Focus.on()) Focus.set(false);
     Editor.reconfigure({ padding: editorPadding() });
-  });
+  }, { signal: app.signal });
 
   // Web fonts can arrive after an entry opened and re-wrap its lines; OverType re-measures on input and resize only
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => Editor.reconfigure({}));
@@ -4897,15 +4980,15 @@ const words = text.trim().split(/\s+/).length;
   let composing = false;
   let lookWaiting = false;
   const followLook = () => Editor.reconfigure({ padding: editorPadding(), minHeight: `${LINE()}px`, lineHeight: LINE() / 16 });
-  document.addEventListener('compositionstart', () => { composing = true; });
+  document.addEventListener('compositionstart', () => { composing = true; }, { signal: app.signal });
   document.addEventListener('compositionend', () => {
     composing = false;
     if (lookWaiting) { lookWaiting = false; followLook(); }
-  });
+  }, { signal: app.signal });
   document.addEventListener('clay:variant-change', () => {
     if (composing) lookWaiting = true;
     else followLook();
-  });
+  }, { signal: app.signal });
 
   $('#writer').addEventListener('mousedown', e => {
     if (e.target !== $('#writer .overtype-wrapper')) return;
@@ -4913,7 +4996,7 @@ const words = text.trim().split(/\s+/).length;
     const ta = $('#writer textarea');
     ta.focus();
     ta.setSelectionRange(ta.value.length, ta.value.length);
-  });
+  }, { signal: app.signal });
 
   /* ---------------------------------------------------------------- search highlights in the list and the open entry (CSS Custom Highlight API: no DOM changes) */
   const highlightsSupported = typeof CSS !== 'undefined' && CSS.highlights && typeof Highlight === 'function';
@@ -4989,7 +5072,7 @@ const words = text.trim().split(/\s+/).length;
     if ($('#q').value.trim()) return true;
     const r = rangeNow();
     if (r.from || r.to) return true;
-    try { return !!(window.Sap && Sap(app).tag); } catch { return false; }
+    try { return !!(window.Sap && Sap(appEl).tag); } catch { return false; }
   }
 
   // The newest live entry on a day, or nothing: the list, Today and the calendar all open that one.
@@ -5003,7 +5086,7 @@ const words = text.trim().split(/\s+/).length;
     if (!canWrite()) return;
     if (trashView()) setView('');
     if (filterOn()) clearFilters();
-    try { if (window.Sap) Sap(app).calendarMonth = ''; } catch {}
+    try { if (window.Sap) Sap(appEl).calendarMonth = ''; } catch {}
     rangeError('');
     syncRangeInputs();
     closeDeletePopover();
@@ -5016,7 +5099,7 @@ const words = text.trim().split(/\s+/).length;
 
   /* ---------------------------------------------------------------- the calendar panel, On this day and today's date:
      all three are transient chrome over the date index, and none of them changes a saved byte. */
-  const transients = () => { try { return window.Sap ? Sap(app) : null; } catch { return null; } };
+  const transients = () => { try { return window.Sap ? Sap(appEl) : null; } catch { return null; } };
   const calendarOpen = () => { const s = transients(); return !!(s && s.calendarOpen); };
   const refreshSap = () => { try { if (window.Sap) Sap.refresh(); } catch {} };
 
@@ -5103,8 +5186,8 @@ const words = text.trim().split(/\s+/).length;
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') refreshToday();
     else Recovery.flush();
-  });
-  window.addEventListener('pagehide', () => { clearTimeout(midnightTimer); midnightTimer = 0; Recovery.dispose(); });
+  }, { signal: app.signal });
+  window.addEventListener('pagehide', () => { clearTimeout(midnightTimer); midnightTimer = 0; Recovery.dispose(); }, { signal: app.signal });
 
   function deleteEntry(id) {
     if (!canWrite()) return;
@@ -5208,10 +5291,10 @@ const words = text.trim().split(/\s+/).length;
   const trashItem = $('#trashItem');
   const trashLabel = $('#trashLabel');
 
-  const trashView = () => { try { return (window.Sap && Sap(app).view) === 'trash'; } catch { return false; } };
+  const trashView = () => { try { return (window.Sap && Sap(appEl).view) === 'trash'; } catch { return false; } };
 
   function setView(view) {
-    try { if (window.Sap) Sap(app).view = view || ''; } catch {}
+    try { if (window.Sap) Sap(appEl).view = view || ''; } catch {}
     const on = trashView();
     trashHead.hidden = !on;
     list.scrollTop = 0;
@@ -5253,10 +5336,10 @@ const words = text.trim().split(/\s+/).length;
       const button = document.createElement('button');
       button.type = 'button';
       button.textContent = action.label;
-      button.addEventListener('click', () => { const run = action.run; clearToast(); run(); });
+      button.addEventListener('click', () => { const run = action.run; clearToast(); run(); }, { signal: app.signal });
       el.append(button);
     }
-    document.body.append(el);
+    document.body.append(app.editorUI(el));
     toastEl = el;
     toastTimer = setTimeout(clearToast, 6000);
   }
@@ -5334,14 +5417,14 @@ const words = text.trim().split(/\s+/).length;
     popFor = null; popAnchor = null; popDo = null;
     if (refocus && anchor && anchor.isConnected) anchor.focus();
   }
-  $('#delCancel').addEventListener('click', () => closeDeletePopover({ refocus: true }));
-  $('#delConfirm').addEventListener('click', () => { const run = popDo; closeDeletePopover(); if (run) run(); });
+  $('#delCancel').addEventListener('click', () => closeDeletePopover({ refocus: true }), { signal: app.signal });
+  $('#delConfirm').addEventListener('click', () => { const run = popDo; closeDeletePopover(); if (run) run(); }, { signal: app.signal });
   document.addEventListener('mousedown', e => {
     if (popFor && !pop.contains(e.target) && !(popAnchor && popAnchor.contains(e.target))) closeDeletePopover();
     if (importRecords && !importPop.contains(e.target) && !(importAnchor && importAnchor.contains(e.target))) closeImportPopover();
-  }, true);
-  $('#list').addEventListener('scroll', () => closeDeletePopover());
-  window.addEventListener('resize', () => closeDeletePopover());
+  }, { capture: true, signal: app.signal });
+  $('#list').addEventListener('scroll', () => closeDeletePopover(), { signal: app.signal });
+  window.addEventListener('resize', () => closeDeletePopover(), { signal: app.signal });
 
   /* ---------------------------------------------------------------- a Field Pad file: every article read by an inert parser, never run */
   function readFieldPad(text) {
@@ -5509,7 +5592,7 @@ const words = text.trim().split(/\s+/).length;
      record, a timestamp or the draft. The bar, the count and the popover are freeze chrome. */
   const PICK_ENTRIES = 'entries';
   const PICK_TRASH = 'trash';
-  const selected = new Set();
+  const selected = (app.memory.selected ??= new Set());
   const isPicked = id => selected.has(id);
   const pickScope = () => { const s = transients(); return (s && s.pick) || ''; };
   const pickOn = () => !!pickScope();
@@ -5528,7 +5611,7 @@ const words = text.trim().split(/\s+/).length;
   // projection the list is drawn from, read through sap so every entry carries its stable key.
   function filteredIds() {
     const { q, tag, from, to } = filterNow();
-    const entries = (window.Sap && Sap(app).entries) || [];
+    const entries = (window.Sap && Sap(appEl).entries) || [];
     return matches(entries.filter(e => !e.deletedAt), q, tag, from, to).map(e => e.$key);
   }
 
@@ -5792,21 +5875,21 @@ const words = text.trim().split(/\s+/).length;
     print: printSelected
   };
 
-  $('#pickAll').addEventListener('click', pickAllFiltered);
-  $('#pickClear').addEventListener('click', () => { selected.clear(); paintPick(); });
-  $('#pickDone').addEventListener('click', () => setPickScope(''));
-  $('#trashPick').addEventListener('click', () => setPickScope(PICK_TRASH));
+  $('#pickAll').addEventListener('click', pickAllFiltered, { signal: app.signal });
+  $('#pickClear').addEventListener('click', () => { selected.clear(); paintPick(); }, { signal: app.signal });
+  $('#pickDone').addEventListener('click', () => setPickScope(''), { signal: app.signal });
+  $('#trashPick').addEventListener('click', () => setPickScope(PICK_TRASH), { signal: app.signal });
   $('#pickExport').addEventListener('click', () => {
     if (pickPop.classList.contains('show')) closePickExport(); else openPickExport();
-  });
-  $('#pickCancel').addEventListener('click', () => closePickExport());
-  $('#pickJson').addEventListener('click', () => exportSelected('json'));
-  $('#pickHtml').addEventListener('click', () => exportSelected('html'));
-  $('#pickPrint').addEventListener('click', () => printSelected());
-  window.addEventListener('afterprint', clearPrintPick);
+  }, { signal: app.signal });
+  $('#pickCancel').addEventListener('click', () => closePickExport(), { signal: app.signal });
+  $('#pickJson').addEventListener('click', () => exportSelected('json'), { signal: app.signal });
+  $('#pickHtml').addEventListener('click', () => exportSelected('html'), { signal: app.signal });
+  $('#pickPrint').addEventListener('click', () => printSelected(), { signal: app.signal });
+  window.addEventListener('afterprint', clearPrintPick, { signal: app.signal });
   document.addEventListener('mousedown', e => {
     if (pickPop && pickPop.classList.contains('show') && !pickPop.contains(e.target) && !e.target.closest('#pickExport')) closePickExport();
-  }, true);
+  }, { capture: true, signal: app.signal });
 
   /* ---------------------------------------------------------------- archiving a year: the exact reviewed records are
      copied out first, and they leave this journal only after the file the person kept matches that review and this
@@ -5881,7 +5964,7 @@ const words = text.trim().split(/\s+/).length;
       const detail = document.createElement('small');
       detail.textContent = 'The entries stay out of this page once the file has saved them.';
       barEl.append(msg, detail);
-      $('#writer').before(barEl);
+      $('#writer').before(app.editorUI(barEl));
       return barEl;
     }
 
@@ -6062,26 +6145,26 @@ const words = text.trim().split(/\s+/).length;
       return { ok: true };
     }
 
-    $('#yearCancel').addEventListener('click', close);
-    $('#yearDownload').addEventListener('click', () => { archive(); });
+    $('#yearCancel').addEventListener('click', close, { signal: app.signal });
+    $('#yearDownload').addEventListener('click', () => { archive(); }, { signal: app.signal });
     $('#yearFinish').addEventListener('click', () => {
       if (!review) { note('Archive the year first, then pick the file you kept.'); return; }
       $('#archiveInput').click();
-    });
+    }, { signal: app.signal });
     $('#yearPick').addEventListener('change', () => {
       review = null;
       paint();
       if (chosen()) plan(chosen()).catch(() => {});
-    });
+    }, { signal: app.signal });
     $('#archiveInput').addEventListener('change', e => {
       const files = [...e.target.files];
       e.target.value = '';
       if (files[0]) finish(files[0]).catch(() => {});
-    });
+    }, { signal: app.signal });
     document.addEventListener('mousedown', e => {
       const pop = $('#yearPop');
       if (pop && pop.classList.contains('show') && !pop.contains(e.target) && !e.target.closest('[data-menu="archive"]')) close();
-    }, true);
+    }, { capture: true, signal: app.signal });
 
     function start() {
       ArchiveMoves.listen(paintBar);
@@ -6409,10 +6492,10 @@ const words = text.trim().split(/\s+/).length;
     return { ok: true, added: added.length };
   }
 
-  $('#importCancel').addEventListener('click', () => closeImportPopover({ refocus: true }));
-  $('#importCopy').addEventListener('click', () => { confirmImport('copy'); });
-  $('#importKeepBoth').addEventListener('click', () => { confirmImport('keep'); });
-  $('#importConfirm').addEventListener('click', () => { confirmImport('add'); });
+  $('#importCancel').addEventListener('click', () => closeImportPopover({ refocus: true }), { signal: app.signal });
+  $('#importCopy').addEventListener('click', () => { confirmImport('copy'); }, { signal: app.signal });
+  $('#importKeepBoth').addEventListener('click', () => { confirmImport('keep'); }, { signal: app.signal });
+  $('#importConfirm').addEventListener('click', () => { confirmImport('add'); }, { signal: app.signal });
 
   function requestDeleteOpen() {
     if (!canWrite()) return;
@@ -6435,7 +6518,7 @@ const words = text.trim().split(/\s+/).length;
     if (e.target.closest('[data-act="today"]')) { Filters.set(false); openToday(); }
     if (e.target.closest('[data-act="all"]')) { Filters.set(false); clearFilters(); if (trashView()) setView(''); }
     if (e.target.closest('[data-act="leave-trash"]')) setView('');
-  });
+  }, { signal: app.signal });
 
   const EntryMenu = (() => {
     const pop = $('#entryPop');
@@ -6473,10 +6556,10 @@ const words = text.trim().split(/\s+/).length;
       try { if (window.Sap) Sap.refresh(); } catch {}
       try { window.clay.save.soon(); } catch {}
     }
-    $('#entryPinItem').addEventListener('click', () => { const id = openFor; close(); togglePin(id); });
-    $('#entryDeleteItem').addEventListener('click', () => { const id = openFor; const at = anchor; close(); openDeletePopover(id, at); });
-    document.addEventListener('mousedown', e => { if (!e.target.closest('#entryPop, [data-act="entry-menu"]')) close(); });
-    document.addEventListener('scroll', close, true);
+    $('#entryPinItem').addEventListener('click', () => { const id = openFor; close(); togglePin(id); }, { signal: app.signal });
+    $('#entryDeleteItem').addEventListener('click', () => { const id = openFor; const at = anchor; close(); openDeletePopover(id, at); }, { signal: app.signal });
+    document.addEventListener('mousedown', e => { if (!e.target.closest('#entryPop, [data-act="entry-menu"]')) close(); }, { signal: app.signal });
+    document.addEventListener('scroll', close, { capture: true, signal: app.signal });
     return { open, close, isOpenFor: id => openFor === id, isOpen: () => !!openFor };
   })();
 
@@ -6501,12 +6584,12 @@ const words = text.trim().split(/\s+/).length;
     }
     if (row.classList.contains('trashed')) return;
     openEntry(id);
-  });
+  }, { signal: app.signal });
   list.addEventListener('change', e => {
     const box = e.target.closest('[data-pick]');
     if (!box) return;
     togglePick(box.dataset.pick || (box.closest('.row') || {}).dataset?.key || '');
-  });
+  }, { signal: app.signal });
   list.addEventListener('keydown', e => {
     const row = e.target.closest('.row');
     if (!row || e.target.closest('.row-menu-btn') || e.target.closest('.row-acts') || row.classList.contains('trashed')) return;
@@ -6518,28 +6601,28 @@ const words = text.trim().split(/\s+/).length;
       const next = rows[rows.indexOf(row) + (down ? 1 : -1)] || (down && !$('#more').hidden ? showMore() : null);
       if (next) { openEntry(next.dataset.key, { replace: true }); next.focus(); }
     }
-  });
+  }, { signal: app.signal });
 
   // Show the next page and return the first row it added.
   function showMore() {
     if (trashView()) return null;
     const shown = $$('.row', list).length;
-    Sap(app).shown = shown + PAGE;
+    Sap(appEl).shown = shown + PAGE;
     Sap.refresh();
     return $$('.row', list)[shown] || null;
   }
-  $('#more').addEventListener('click', () => { const row = showMore(); if (row) row.focus(); });
+  $('#more').addEventListener('click', () => { const row = showMore(); if (row) row.focus(); }, { signal: app.signal });
 
   for (const id of ['#fromInput', '#toInput']) {
     const input = $(id);
-    input.addEventListener('change', () => rangeChanged(input));
-    input.addEventListener('blur', rangeBlurred);
-    input.addEventListener('keydown', e => { if (e.key === 'Enter') rangeBlurred(); });
+    input.addEventListener('change', () => rangeChanged(input), { signal: app.signal });
+    input.addEventListener('blur', rangeBlurred, { signal: app.signal });
+    input.addEventListener('keydown', e => { if (e.key === 'Enter') rangeBlurred(); }, { signal: app.signal });
   }
-  $('#dateClear').addEventListener('click', clearDates);
-  $('#calBtn').addEventListener('click', toggleCalendar);
-  $('#calPrev').addEventListener('click', () => shiftMonth(-1));
-  $('#calNext').addEventListener('click', () => shiftMonth(1));
+  $('#dateClear').addEventListener('click', clearDates, { signal: app.signal });
+  $('#calBtn').addEventListener('click', toggleCalendar, { signal: app.signal });
+  $('#calPrev').addEventListener('click', () => shiftMonth(-1), { signal: app.signal });
+  $('#calNext').addEventListener('click', () => shiftMonth(1), { signal: app.signal });
   const CAL_STEP = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
   $('#calGrid').addEventListener('keydown', e => {
     const step = CAL_STEP[e.key];
@@ -6557,12 +6640,12 @@ const words = text.trim().split(/\s+/).length;
     refreshSap();
     const button = $$('#calGrid .cal-day').find(b => b.dataset.cal === next);
     if (button) button.focus();
-  });
+  }, { signal: app.signal });
   $('#calendar').addEventListener('click', e => {
     const day = e.target.closest('[data-cal]');
     if (day) chooseDay(day.dataset.cal);
-  });
-  $('#otdMore').addEventListener('click', showMoreThisDay);
+  }, { signal: app.signal });
+  $('#otdMore').addEventListener('click', showMoreThisDay, { signal: app.signal });
   // An item in On this day clears the filters that would hide it, then takes the usual open-entry route.
   $('#otd').addEventListener('click', e => {
     const row = e.target.closest('[data-key]');
@@ -6571,31 +6654,31 @@ const words = text.trim().split(/\s+/).length;
     rangeError('');
     syncRangeInputs();
     openEntry(row.dataset.key);
-  });
+  }, { signal: app.signal });
   $('#chips').addEventListener('click', e => {
     const button = e.target.closest('[data-chip]');
     if (!button) return;
     const key = button.dataset.chip;
     if (key === 'c:q') { const q = $('#q'); q.value = ''; q.dispatchEvent(new Event('input', { bubbles: true })); }
     try {
-      if (window.Sap && key === 'c:tag') Sap(app).tag = '';
-      if (window.Sap && key === 'c:from') Sap(app).from = '';
-      if (window.Sap && key === 'c:to') Sap(app).to = '';
+      if (window.Sap && key === 'c:tag') Sap(appEl).tag = '';
+      if (window.Sap && key === 'c:from') Sap(appEl).from = '';
+      if (window.Sap && key === 'c:to') Sap(appEl).to = '';
     } catch {}
     rangeError('');
     syncRangeInputs();
     list.scrollTop = 0;
     resetPage();
-  });
-  $('#clearAll').addEventListener('click', clearFilters);
+  }, { signal: app.signal });
+  $('#clearAll').addEventListener('click', clearFilters, { signal: app.signal });
 
-  $('#q').addEventListener('input', () => { resetPage(); refreshHighlights(); });
+  $('#q').addEventListener('input', () => { resetPage(); refreshHighlights(); }, { signal: app.signal });
   $('#q').addEventListener('keydown', e => {
     if (e.key === 'Escape') { $('#qClear').click(); e.target.blur(); Search.set(false); }
     const first = trashView() ? null : $('#list > .row:not(.trashed)');
     if (e.key === 'Enter') { if (first) openEntry(first.dataset.key); }
     if (e.key === 'ArrowDown') { if (first) { e.preventDefault(); first.focus(); } }
-  });
+  }, { signal: app.signal });
 
   $('#dateValue').addEventListener('click', () => {
     if (!canWrite()) return;
@@ -6603,7 +6686,7 @@ const words = text.trim().split(/\s+/).length;
     const input = $('#dateInput');
     input.focus();
     try { input.showPicker && input.showPicker(); } catch {}
-  });
+  }, { signal: app.signal });
   // bind="date" writes the entry's data-date; a day that is not real is put back, never rolled over
   function refuseDate(a) {
     const input = $('#dateInput');
@@ -6624,17 +6707,17 @@ const words = text.trim().split(/\s+/).length;
       return;
     }
     touch(a);
-  });
+  }, { signal: app.signal });
   window.addEventListener('input', e => {
     if (e.target === $('#dateInput') && !isDay(e.target.value)) e.stopImmediatePropagation();
-  }, true);
+  }, { capture: true, signal: app.signal });
 
   // The pin is one saved attribute on the open entry, set the way the date is: data-updated moves, ClayJS saves once.
   $('#dateInput').addEventListener('blur', () => {
     const input = $('#dateInput');
     if ((input.validity && input.validity.badInput) || !isDay(input.value)) refuseDate(Editor.current());
     setTimeout(() => $('#cellDate').classList.remove('editing'), 120);
-  });
+  }, { signal: app.signal });
   $('#dateInput').addEventListener('keydown', e => {
     if (e.key === 'Enter' || e.key === 'Escape') {
       e.preventDefault();
@@ -6642,12 +6725,12 @@ const words = text.trim().split(/\s+/).length;
       $('#cellDate').classList.remove('editing');
       Editor.focus();
     }
-  });
+  }, { signal: app.signal });
 
   $('#copyText').addEventListener('click', async () => {
     const text = Editor.text();
     try { await navigator.clipboard.writeText(text); $('#copyText').textContent = 'Copied'; } catch {}
-  });
+  }, { signal: app.signal });
 
   $('#downloadJournal').addEventListener('click', () => {
     if (!window.clay || typeof window.clay.getHTML !== 'function') return;
@@ -6657,27 +6740,27 @@ const words = text.trim().split(/\s+/).length;
     link.download = `${document.title || 'journal'}.html`;
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-  });
+  }, { signal: app.signal });
 
-  $('#tags').addEventListener('click', e => { if (e.target.closest('.tag')) { list.scrollTop = 0; resetPage(); } });
+  $('#tags').addEventListener('click', e => { if (e.target.closest('.tag')) { list.scrollTop = 0; resetPage(); } }, { signal: app.signal });
 
-  $('#trashEmpty').addEventListener('click', e => { e.stopPropagation(); openEmptyTrashPopover($('#trashEmpty')); });
+  $('#trashEmpty').addEventListener('click', e => { e.stopPropagation(); openEmptyTrashPopover($('#trashEmpty')); }, { signal: app.signal });
 
   $('#backBtn').addEventListener('click', () => {
     if (trashView()) { setView(''); return; }
     const r = route(); if (r) r.set({ entry: null });
-  });
+  }, { signal: app.signal });
 
   document.addEventListener('clay:route', () => {
     syncEditor();
     saveUI();
     PresenceBadges.refresh();
-  });
+  }, { signal: app.signal });
   // A merge can replace the open entry's element; the router re-marks the new one, then the editor follows
-  document.addEventListener('clay:sync-applied', () => setTimeout(() => { notePurgedReturns(); syncEditor(); Recovery.rememberAll(); if (pickOn()) paintPick(); PresenceBadges.refresh(); DocTitle.sync(); }, 0));
-  document.addEventListener('clay:drafts-restored', (e) => { if (e.detail?.external) setTimeout(() => { syncEditor(); if (pickOn()) paintPick(); DocTitle.sync(); }, 0); });
-  document.addEventListener('clay:save-saved', () => { Recovery.afterSave(); });
-  app.addEventListener('sap:views-updated', () => { refreshHighlights(); refreshTrash(); PresenceBadges.refresh(); });
+  document.addEventListener('clay:sync-applied', () => setTimeout(() => { notePurgedReturns(); syncEditor(); Recovery.rememberAll(); if (pickOn()) paintPick(); PresenceBadges.refresh(); DocTitle.sync(); }, 0), { signal: app.signal });
+  document.addEventListener('clay:drafts-restored', (e) => { if (e.detail?.external) setTimeout(() => { syncEditor(); if (pickOn()) paintPick(); DocTitle.sync(); }, 0); }, { signal: app.signal });
+  document.addEventListener('clay:save-saved', () => { Recovery.afterSave(); }, { signal: app.signal });
+  appEl.addEventListener('sap:views-updated', () => { refreshHighlights(); refreshTrash(); PresenceBadges.refresh(); }, { signal: app.signal });
 
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && EntryMenu.isOpen()) { e.preventDefault(); e.stopPropagation(); EntryMenu.close(); return; }
@@ -6694,7 +6777,7 @@ const words = text.trim().split(/\s+/).length;
     if (combo && e.code === 'KeyF') { e.preventDefault(); Search.open(); return; }
     const typing = e.target.closest && e.target.closest('input, textarea, [contenteditable]');
     if (!typing && e.key === '/' && !e.metaKey && !e.ctrlKey) { e.preventDefault(); Search.open(); }
-  }, true);
+  }, { capture: true, signal: app.signal });
 
   /* ---------------------------------------------------------------- Markdown export and import: "## YYYY-MM-DD", blank line, text */
   // A body line that looks like an entry boundary is escaped with one more backslash, and unescaped on import.
@@ -6789,7 +6872,7 @@ const words = text.trim().split(/\s+/).length;
     setMenu(false);
     try { await clay.setMode(next); } catch { return; }
   }
-  document.addEventListener('clay:modechange', paintModeItem);
+  document.addEventListener('clay:modechange', paintModeItem, { signal: app.signal });
 
   /* ---------------------------------------------------------------- the gear: ClayJS's menu, on the page and in the Journal's look.
      The Journal's own #fileMenu stays for anyone that menu does not reach. */
@@ -6797,7 +6880,7 @@ const words = text.trim().split(/\s+/).length;
   function paintClayMenu() {
     const menu = window.clay?.menu;
     if (!menu?.embedded) return;
-    window.clay.ephemeral?.toggle(app, 'clay-menu', true);
+    window.clay.ephemeral?.toggle(appEl, 'clay-menu', true);
     const editing = window.clay.mode === 'edit' || window.clay.mode === 'draft';
     const item = (on, spec) => (on ? menu.addItem(spec) : menu.removeItem(spec.id));
     item(!PHONE.matches, { id: 'journal.focus', section: 'start', label: Focus.on() ? 'Exit focus' : 'Focus', run: () => Focus.set(!Focus.on()) });
@@ -6806,9 +6889,9 @@ const words = text.trim().split(/\s+/).length;
     item(editing, { id: 'journal.import', label: 'Import a file…', run: () => $('#importInput').click() });
     item(editing, { id: 'journal.archive', label: 'Archive a year…', run: () => YearArchive.open() });
   }
-  document.addEventListener('clay:menu-ready', paintClayMenu);
-  document.addEventListener('clay:modechange', paintClayMenu);
-  PHONE.addEventListener('change', paintClayMenu);
+  document.addEventListener('clay:menu-ready', paintClayMenu, { signal: app.signal });
+  document.addEventListener('clay:modechange', paintClayMenu, { signal: app.signal });
+  PHONE.addEventListener('change', paintClayMenu, { signal: app.signal });
   paintClayMenu();
 
   const menuPop = $('#menuPop');
@@ -6827,20 +6910,20 @@ const words = text.trim().split(/\s+/).length;
     x.className = 'feedback-x';
     x.setAttribute('aria-label', real.getAttribute('clay-menu-dismiss'));
     x.textContent = '\u00d7';
-    x.addEventListener('click', () => { thanksLink()?.remove(); window.clay?.save?.soon?.(); paintFallbackThanks(); });
+    x.addEventListener('click', () => { thanksLink()?.remove(); window.clay?.save?.soon?.(); paintFallbackThanks(); }, { signal: app.signal });
     row.append(link, x);
-    menuPop.append(row);
+    menuPop.append(app.editorUI(row));
   }
-  document.addEventListener('clay:menu-ready', paintFallbackThanks);
-  document.addEventListener('clay:drafts-restored', paintFallbackThanks);
+  document.addEventListener('clay:menu-ready', paintFallbackThanks, { signal: app.signal });
+  document.addEventListener('clay:drafts-restored', paintFallbackThanks, { signal: app.signal });
   paintFallbackThanks();
   function setMenu(open) {
     menuPop.classList.toggle('show', open);
     $('#menuBtn').setAttribute('aria-expanded', String(open));
   }
-  $('#menuBtn').addEventListener('click', () => setMenu(!menuPop.classList.contains('show')));
-  $('#focusBtn').addEventListener('click', () => setMenu(false));
-  $('#focusExit').addEventListener('click', () => Focus.set(false));
+  $('#menuBtn').addEventListener('click', () => setMenu(!menuPop.classList.contains('show')), { signal: app.signal });
+  $('#focusBtn').addEventListener('click', () => setMenu(false), { signal: app.signal });
+  $('#focusExit').addEventListener('click', () => Focus.set(false), { signal: app.signal });
   menuPop.addEventListener('click', e => {
     const item = e.target.closest('[data-menu]');
     if (!item) return;
@@ -6850,24 +6933,24 @@ const words = text.trim().split(/\s+/).length;
     if (item.dataset.menu === 'import') $('#importInput').click();
     if (item.dataset.menu === 'archive') YearArchive.open();
     if (item.dataset.menu === 'mode') toggleMode();
-  });
-  $('#trashItem').addEventListener('click', () => { Filters.set(false); setView('trash'); });
+  }, { signal: app.signal });
+  $('#trashItem').addEventListener('click', () => { Filters.set(false); setView('trash'); }, { signal: app.signal });
   $('#importInput').addEventListener('change', e => {
     const files = [...e.target.files];
     e.target.value = '';
     importFiles(files);
-  });
-  document.addEventListener('mousedown', e => { if (!e.target.closest('#fileMenu')) setMenu(false); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
-  app.addEventListener('dragover', e => { if (e.dataTransfer && [...e.dataTransfer.types].includes('Files')) e.preventDefault(); });
-  app.addEventListener('drop', e => {
+  }, { signal: app.signal });
+  document.addEventListener('mousedown', e => { if (!e.target.closest('#fileMenu')) setMenu(false); }, { signal: app.signal });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); }, { signal: app.signal });
+  appEl.addEventListener('dragover', e => { if (e.dataTransfer && [...e.dataTransfer.types].includes('Files')) e.preventDefault(); }, { signal: app.signal });
+  appEl.addEventListener('drop', e => {
     if (Pictures.refuseOutside(e)) return;
     if (!canWrite() || !e.dataTransfer || !e.dataTransfer.files.length) return;
     e.preventDefault();
     importFiles([...e.dataTransfer.files]);
-  });
-  $('#writer').addEventListener('paste', e => { Pictures.claim(e, e.clipboardData?.files); });
-  $('#writer').addEventListener('drop', e => { Pictures.claim(e, e.dataTransfer?.files); });
+  }, { signal: app.signal });
+  $('#writer').addEventListener('paste', e => { Pictures.claim(e, e.clipboardData?.files); }, { signal: app.signal });
+  $('#writer').addEventListener('drop', e => { Pictures.claim(e, e.dataTransfer?.files); }, { signal: app.signal });
 
   /* ---------------------------------------------------------------- boot */
   const DocTitle = (() => {
@@ -6887,14 +6970,14 @@ const words = text.trim().split(/\s+/).length;
     el.addEventListener('keydown', e => {
       if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); el.blur(); }
       e.stopPropagation();
-    });
-    el.addEventListener('input', () => apply(el.textContent.replace(/\s+/g, ' ').trim() || FALLBACK));
-    el.addEventListener('blur', commit);
+    }, { signal: app.signal });
+    el.addEventListener('input', () => apply(el.textContent.replace(/\s+/g, ' ').trim() || FALLBACK), { signal: app.signal });
+    el.addEventListener('blur', commit, { signal: app.signal });
     function sync() { apply(el.textContent.trim() || FALLBACK); }
     return { sync };
   })();
 
-  window.Journal = {
+  const journalApi = window.Journal = {
     Entries,
     Backup,
     Selected,
@@ -6915,7 +6998,7 @@ const words = text.trim().split(/\s+/).length;
     requestDelete: requestDeleteOpen,
     get state() {
       let tag = null;
-      try { tag = (window.Sap && Sap(app).tag) || null; } catch {}
+      try { tag = (window.Sap && Sap(appEl).tag) || null; } catch {}
       return { q: $('#q').value.trim(), tag, openId: currentEntry() };
     },
     get editor() { return reading() ? null : $('#writer textarea'); },
@@ -6924,6 +7007,8 @@ const words = text.trim().split(/\s+/).length;
     get readOnly() { return reading(); },
     get pane() { return currentEntry() ? 'sheet' : 'list'; }
   };
+  app.cleanup(() => { if (window.Journal === journalApi) delete window.Journal; });
+  if (window.Sap) Object.assign(Sap.formats, formats);
 
   // Everything here writes per-tab chrome inside freeze scratchpads, so it waits until ClayJS has captured them.
   const PRIVACY_KEY = `fieldpad.privacy-dismissed:${location.host}${location.pathname}`;
@@ -6947,7 +7032,7 @@ const words = text.trim().split(/\s+/).length;
     else $('#privacyDismiss').addEventListener('click', () => {
       banner.remove();
       try { localStorage.setItem(PRIVACY_KEY, '1'); } catch {}
-    });
+    }, { signal: app.signal });
     Reader.start();
     YearArchive.start();
     const r = route();
@@ -6963,7 +7048,8 @@ const words = text.trim().split(/\s+/).length;
       r.set({ entry: start.dataset.id }, { replace: true });
       return true;
     };
-    const opened = autoOpen();
+    // Only the first version picks an entry: a code change leaves the person where they were.
+    const opened = app.version === 1 && autoOpen();
     if (wasFocused) Focus.set(true);
     if (!opened) syncEditor();
   }
@@ -7004,7 +7090,7 @@ const words = text.trim().split(/\s+/).length;
     const style = document.createElement('style');
     style.setAttribute('clay', 'editor-ui');
     style.textContent = '.writer{display:none!important}.reader{display:block}';
-    document.head.append(style);
+    document.head.append(app.editorUI(style));
     note('This journal needs a newer ClayJS to edit.');
   }
 
@@ -7035,7 +7121,7 @@ const words = text.trim().split(/\s+/).length;
     syncEditor();
     return {
       enable: () => enableEditSession(s),
-      quiesce: () => quiesceEditSession(s),
+      quiesce: (detail) => quiesceEditSession(s, detail),
       resume: () => resumeEditSession(s),
       dispose: () => disposeEditSession(s),
     };
@@ -7062,9 +7148,12 @@ const words = text.trim().split(/\s+/).length;
 
   // A refused exit keeps every character: composition is not ended on the person's behalf, the
   // record keeps what it already holds, and only text the record may take is flushed.
-  async function quiesceEditSession(s) {
+  async function quiesceEditSession(s, detail) {
     if (session !== s) return { ok: true };
     if (Editor.composing()) return { ok: false, code: 'pending-input' };
+    // A picture still uploading lands through this version's channel, so a code change waits for
+    // it. An exit does not: the version that catches the picture keeps running.
+    if (detail?.reason !== 'exit' && Pictures.uploading()) return { ok: false, code: 'pending-input' };
     if (pendingRecovery()) return { ok: false, code: 'pending-recovery' };
     if (!Editor.represented()) return { ok: false, code: 'pending-input' };
     Editor.disable();
@@ -7097,49 +7186,36 @@ const words = text.trim().split(/\s+/).length;
   // holds and the file does not: an exit waits until the person has answered it.
   const pendingRecovery = () => (noteEl && noteEl.dataset.pending === 'peer-delete') || Recovery.pendingConflict();
 
-  const MODE_PARTICIPANT = {
-    id: 'journal-editor',
-    // The session goes in before the reader boots, so a page preparing an editor paints its field
-    // and never a reader's copy of the entry it is about to edit.
-    async prepare(context) {
-      const lease = openEditSession(context);
-      bootReaderOnce();
-      return lease;
-    },
-  };
-
-  // The preboot queue the dispatcher drains. It goes in while the page parses, before clay.js runs:
-  // the loader can boot between readyState turning interactive and DOMContentLoaded firing, and an
-  // entry that drains the queue before this push never builds the editor. An explicit initial edit
-  // prepares this editor before any input arrives, and a reader holds the registration for its
-  // first live switch.
-  function registerModeParticipant() {
-    const clay = window.clay || (window.clay = {});
-    if (!Array.isArray(clay.modeParticipants)) {
-      try { Object.defineProperty(clay, 'modeParticipants', { value: [], writable: true, configurable: true }); }
-      catch { clay.modeParticipants = []; }
-    }
-    if (!clay.modeParticipants.includes(MODE_PARTICIPANT)) clay.modeParticipants.push(MODE_PARTICIPANT);
-  }
-  registerModeParticipant();
-
-  // Edit or read is ClayJS's answer, however long it takes. Without ClayJS every entry shows as plain text.
-  document.addEventListener('DOMContentLoaded', () => {
-    const clay = window.clay;
-    if (!clay || !clay.ready || typeof clay.ready.then !== 'function') {
-      document.documentElement.classList.add('no-clay');
-      return;
-    }
-    const router = clay.loaded && clay.loaded.router;
-    clay.ready.then(() => Promise.resolve(router).catch(() => {}), () => {}).then(bootReaderOnce);
+  app.cleanup(() => {
+    clearTimeout(midnightTimer);
+    midnightTimer = 0;
+    clearTimeout(toastTimer);
+    entriesWatch?.observer.disconnect();
+    entriesWatch = null;
+    RecordPresence.stop();
+    Links.dispose();
+    ArchiveMoves.dispose();
+    Recovery.dispose();
+    for (const id of ['journal.focus', 'journal.export', 'journal.select', 'journal.import', 'journal.archive']) window.clay?.menu?.removeItem?.(id);
   });
 
-})();
+  // The editor opens with edit mode, and a code change while editing hands it to the next version
+  // in place. A page that starts in edit opens its editor before the reader boots, so it paints its
+  // field and never a reader's copy of the entry it is about to edit.
+  app.editSession((context) => {
+    const lease = openEditSession(context);
+    bootReaderOnce();
+    return lease;
+  }, { id: 'journal-editor', order: 0 });
+  // Without ClayJS (the read-only run at the top) nothing boots the reader, as before.
+  if (typeof window.clay?.start === 'function') {
+    if (window.clay.isEditMode === true) document.addEventListener('clay:modechange', bootReaderOnce, { once: true, signal: app.signal });
+    else bootReaderOnce();
+  }
+  if (app.version > 1) refreshSap();
+
+});
 </script>
-<script src="https://clayjs.com/v1/clay.js?plugins=sync,bind-text,menu,upload&exclude=richclay"></script>
-<script src="https://clayjs.com/v1/sap.js"></script>
-<script src="https://clayjs.com/v1/clay-router.js"></script>
-<script>if (window.Sap && window.Journal) Object.assign(Sap.formats, Journal.formats);</script>
 <template data-hyperclay-bar><style>
 .bar { --j-sheet: #f7f8f3; --j-ink: #22282b; --j-ink-2: #566064; --j-line: #d3d9d2; --j-accent: #c4431d; --j-accent-soft: rgba(196, 67, 29, 0.10);
   background: var(--j-sheet); color: var(--j-ink); border-color: var(--j-line);
