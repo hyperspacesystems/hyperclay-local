@@ -1,0 +1,1 @@
+import{f as e}from"../c-JFCPW33M.js";import"../c-VHNSBD2M.js";function t(){document.addEventListener("clay:save-saved",()=>{document.querySelectorAll("[refetch-on-save]").forEach(o=>e(o))})}t();var r=t;export{r as default};
