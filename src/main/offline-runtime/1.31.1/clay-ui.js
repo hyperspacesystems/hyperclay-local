@@ -1,11 +1,11 @@
-/* clay-utils.js — clayjs satellite: clay.utils = { throttle, debounce, cookie, slugify, copyToClipboard }. https://clayjs.com */
+/* clay-ui.js — clayjs satellite: toasts, modals, ask/confirm/tell dialogs, auto clay:save-* feedback. https://clayjs.com */
 (function () {
   var clay = window.clay = window.clay || {};
   clay.loaded = clay.loaded || {};
 
   var script = document.currentScript;
   if (!script || !script.src) {
-    console.error("clay-utils: could not determine my own URL (load me with a classic <script src=...>, not type=\"module\")");
+    console.error("clay-ui: could not determine my own URL (load me with a classic <script src=...>, not type=\"module\")");
     return;
   }
   var url = new URL(script.src, location.href);
@@ -70,15 +70,26 @@
     });
   }
   return { tree: tree, runtime: clay.__runtime };
-})({"dir":"m/","manifest":"manifest-17855608.js","edit":"manifest-edit-C5E961B8.js","preload":["utils/index-4TJCVLT7.js","c-UL2YUY52.js","c-GQ6F6IDK.js","c-P7KNDG34.js","c-VHNSBD2M.js","manifest-17855608.js"]})
+})({"dir":"m/","manifest":"manifest-0F28A6C7.js","edit":"manifest-edit-BFD06A34.js","preload":["ui/index-I374ABWX.js","c-AVPWYS46.js","c-WXZ3HBLU.js","c-H6IW4762.js","c-XDR74PBZ.js","c-5RZNFTWD.js","c-A5LASUEZ.js","c-NUHP2XDB.js","c-PKCCHJ5X.js","c-QHWJ5ZIJ.js","c-4JZDZFF6.js","c-46XYM55L.js","c-UVS6C3GA.js","c-R7JZFY7U.js","c-IQ3UUIZU.js","c-6LR6FKYY.js","c-WRBKEJD4.js","c-UL2YUY52.js","c-VKEDWYDF.js","c-5KXDKC5G.js","c-VHNSBD2M.js","manifest-0F28A6C7.js"]})
 
-  clay.loaded.utils = __clayChunks.runtime.then(function (R) {
-  if (!R.chunks) return import(__clayChunks.tree + "/src/utils/index.js");
-  var file = R.manifest.entries["utils/index.js"];
-  if (!file) throw new Error("clayjs: release " + R.manifest.version + " has no utils/index.js");
+  // Toasts and dialogs append to document.body, so `loaded.ui` must not resolve
+  // before the DOM is ready (same gate as clay-events).
+  function domReady() {
+    return new Promise(function (r) {
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", r);
+      else r();
+    });
+  }
+
+  clay.loaded.ui = domReady()
+    .then(function () { return __clayChunks.runtime.then(function (R) {
+  if (!R.chunks) return import(__clayChunks.tree + "/src/ui/index.js");
+  var file = R.manifest.entries["ui/index.js"];
+  if (!file) throw new Error("clayjs: release " + R.manifest.version + " has no ui/index.js");
   return import(R.dir + file);
-})
-    .catch(function (err) { console.error("clay-utils failed to load:", err); throw err; });
-  // Mark handled: see clay-ui.js.
-  clay.loaded.utils.catch(function () {});
+}); })
+    .catch(function (err) { console.error("clay-ui failed to load:", err); throw err; });
+  // Mark handled: a blocked satellite must not emit an unhandled rejection.
+  // Consumers who await clay.loaded.ui still get the error.
+  clay.loaded.ui.catch(function () {});
 })();

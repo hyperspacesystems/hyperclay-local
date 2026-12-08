@@ -1,11 +1,11 @@
-/* all.js — clayjs satellite: All(selector) chainable querySelectorAll wrapper. https://clayjs.com */
+/* clay-internals.js — clayjs satellite: clay.internals = the supported low-level surface (snapshot, region policy, save lane). https://clayjs.com */
 (function () {
   var clay = window.clay = window.clay || {};
   clay.loaded = clay.loaded || {};
 
   var script = document.currentScript;
   if (!script || !script.src) {
-    console.error("all.js: could not determine my own URL (load me with a classic <script src=...>, not type=\"module\")");
+    console.error("clay-internals: could not determine my own URL (load me with a classic <script src=...>, not type=\"module\")");
     return;
   }
   var url = new URL(script.src, location.href);
@@ -70,21 +70,16 @@
     });
   }
   return { tree: tree, runtime: clay.__runtime };
-})({"dir":"m/","manifest":"manifest-17855608.js","edit":"manifest-edit-C5E961B8.js","preload":["dom/all-APS5ZSKP.js","c-VHNSBD2M.js","manifest-17855608.js"]})
+})({"dir":"m/","manifest":"manifest-0F28A6C7.js","edit":"manifest-edit-BFD06A34.js","preload":["internals/index-GSJNILHA.js","c-2BTTODCG.js","c-HWCPPWI4.js","c-PGSBXHUE.js","c-ZUXTV53O.js","c-Q26ZFMTP.js","c-2NST2CBG.js","c-P7KNDG34.js","c-JN7BZU4M.js","c-6LR6FKYY.js","c-WRBKEJD4.js","c-7VRRDAPW.js","c-VSIR3TYZ.js","c-IJUK2GPW.js","c-JPQYG7CW.js","c-EB5Z5W4D.js","c-JFCPW33M.js","c-JOO4GFCL.js","c-2YYDMLNZ.js","c-IQ3UUIZU.js","c-VHNSBD2M.js","manifest-0F28A6C7.js"]})
 
-  clay.loaded.all = __clayChunks.runtime.then(function (R) {
-  if (!R.chunks) return import(__clayChunks.tree + "/src/dom/all.js");
-  var file = R.manifest.entries["dom/all.js"];
-  if (!file) throw new Error("clayjs: release " + R.manifest.version + " has no dom/all.js");
+  // No DOM gate: nothing here touches document.body at import time, unlike clay-ui.
+  clay.loaded.internals = __clayChunks.runtime.then(function (R) {
+  if (!R.chunks) return import(__clayChunks.tree + "/src/internals/index.js");
+  var file = R.manifest.entries["internals/index.js"];
+  if (!file) throw new Error("clayjs: release " + R.manifest.version + " has no internals/index.js");
   return import(R.dir + file);
 })
-    .then(function (m) {
-      var All = m.default;
-      window.All = All;   // interop carve-out (§2.3)
-      clay.All = All;
-      return All;
-    })
-    .catch(function (err) { console.error("all.js failed to load:", err); throw err; });
-  // Mark handled: see clay-ui.js.
-  clay.loaded.all.catch(function () {});
+    .catch(function (err) { console.error("clay-internals failed to load:", err); throw err; });
+  // Mark handled: a blocked satellite must not emit an unhandled rejection.
+  clay.loaded.internals.catch(function () {});
 })();

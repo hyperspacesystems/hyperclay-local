@@ -1,4 +1,4 @@
-/* clayjs 1.31.0 standalone build: every clayjs module in one file. https://clayjs.com/offline
+/* clayjs 1.31.1 standalone build: every clayjs module in one file. https://clayjs.com/offline
    Third-party code inside keeps its own license (Sortable MIT, Squire MIT, DOMPurify Apache-2.0 OR MPL-2.0, MicroModal MIT, parse5 MIT, Highlights from Pierre Apache-2.0): https://clayjs.com/THIRD-PARTY-NOTICES.md */
 (() => {
   var __create = Object.create;
@@ -176297,7 +176297,7 @@ ${t3}` : `"use strict"; return (${t3});`;
             }
             return { status: n4, report: o4, debug: i3, greenLine: r46 };
           }
-          var ge11 = "0.11.2";
+          var ge11 = "0.12.0";
           var Tn7 = { grid: { name: "grid", order: 5, boundaries: { grid: { opaque: true, on: "table", attrs: ["freeze-cols", "stale"] } } } };
           var Yi5 = /^(https:\/\/(?:cdn\.jsdelivr\.net\/npm|unpkg\.com)\/@panphora\/sapjs)(?=[@/]|$)/, to4 = (t3) => new Promise((e21) => setTimeout(e21, t3)), eo4 = (t3) => t3.getAttribute("plugins")?.match(/\S+/g) || [];
           function no4(t3, e21, n4) {

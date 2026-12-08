@@ -1,10 +1,10 @@
 {
  "schema": 1,
  "package": "@panphora/clayjs",
- "version": "1.31.0",
- "build": "34e172ef17e6867142a00baa9e6c0986ad4b258ea0dbde88fbbde929611b00dd",
- "runtime": "manifest-17855608.js",
- "edit": "manifest-edit-C5E961B8.js",
+ "version": "1.31.1",
+ "build": "f9065bae01a600a83a1421474f22491a218dac1930d9ea535204b1fade93adfe",
+ "runtime": "manifest-0F28A6C7.js",
+ "edit": "manifest-edit-BFD06A34.js",
  "entries": {
   "core/new-document.js": "c-I3QWOYJD.js",
   "core/app-bridge.js": "c-N46J6SOP.js",
@@ -159,7 +159,7 @@
   "ui/index.js": "ui/index-I374ABWX.js",
   "utils/index.js": "utils/index-4TJCVLT7.js",
   "vendor/Sortable.vendor.js": "vendor/Sortable.vendor-A755ITLN.js",
-  "vendor/sap-core.vendor.js": "vendor/sap-core.vendor-JCDOVINJ.js",
+  "vendor/sap-core.vendor.js": "vendor/sap-core.vendor-6RXZTPQR.js",
   "vendor/sap-grid.vendor.js": "vendor/sap-grid.vendor-RMCYHJ4H.js",
   "core/host-permission.js": "core/host-permission-QF3UUWWZ.js",
   "page/editor.js": "page/editor-V33FOY2J.js",
@@ -177,8 +177,8 @@
   "plugins/visitor-menu.js": "plugins/visitor-menu-LD2DTZMP.js",
   "plugins/bind-text.js": "plugins/bind-text-NX46N5UV.js",
   "plugins/source.js": "plugins/source-AEULST5Q.js",
-  "plugins/derive.js": "plugins/derive-QZHD4OH3.js",
-  "sheet/sheet.js": "sheet/sheet-PLVMUBEJ.js",
+  "plugins/derive.js": "plugins/derive-N2VR7QS3.js",
+  "sheet/sheet.js": "sheet/sheet-UDFHL62K.js",
   "plugins/people.js": "plugins/people-5BRSJGVQ.js",
   "plugins/menu.js": "plugins/menu-BPCO2ZCF.js",
   "plugins/wire.js": "plugins/wire-3OVMDTII.js",
@@ -211,7 +211,7 @@
   "core/admin-attrs.js": "core/admin-attrs-7HRSTVJI.js",
   "core/autosave.js": "core/autosave-SM4WUSEO.js",
   "attrs/save-freeze.js": "attrs/save-freeze-FR2OOZZS.js",
-  "loader.js": "loader-RBO5F4W7.js",
+  "loader.js": "loader-MCTD4V7L.js",
   "reader-core.js": "reader-core-OWETZV5A.js",
   "core/is-edit-mode.js": "core/is-edit-mode-RZXYDPMY.js",
   "core/draft-mode.js": "core/draft-mode-JXNCNATF.js",
@@ -3260,8 +3260,8 @@
    "imports": [],
    "dynamicImports": []
   },
-  "vendor/sap-core.vendor-JCDOVINJ.js": {
-   "sha256": "3c0fecab5aefb025479ccd65a06f2557d54e8f043dc6af6f4bb6ffdf0cde59e8",
+  "vendor/sap-core.vendor-6RXZTPQR.js": {
+   "sha256": "c7fb949fde1af0ff758ac384802d4dd94c1b059c4f8da43d2e8b8a5331664430",
    "bytes": 56464,
    "contentType": "text/javascript; charset=utf-8",
    "imports": [
@@ -3782,8 +3782,8 @@
     "c-YNPB3ATM.js"
    ]
   },
-  "plugins/derive-QZHD4OH3.js": {
-   "sha256": "f55b92a07727df6738ef8ac5abc60fab45a876cc08f7a228ef19efb8494f56e1",
+  "plugins/derive-N2VR7QS3.js": {
+   "sha256": "b85f35f21e4e5d29a7bb62f97a3a076339f002edd2acbb177206129d62bf5c6c",
    "bytes": 635,
    "contentType": "text/javascript; charset=utf-8",
    "imports": [
@@ -3791,11 +3791,11 @@
    ],
    "dynamicImports": [
     "vendor/sap-grid.vendor-RMCYHJ4H.js",
-    "vendor/sap-core.vendor-JCDOVINJ.js"
+    "vendor/sap-core.vendor-6RXZTPQR.js"
    ]
   },
-  "sheet/sheet-PLVMUBEJ.js": {
-   "sha256": "d1019047b61cb34ec9a29aca27839c0fa3b0ade572999c2ab28609b1aec85b7b",
+  "sheet/sheet-UDFHL62K.js": {
+   "sha256": "350d8d9e6ce8dc976187512f8431075a2ee9bea2f2d96ee9e080d50d8e67fffd",
    "bytes": 114930,
    "contentType": "text/javascript; charset=utf-8",
    "imports": [
@@ -3818,8 +3818,8 @@
     "c-VHNSBD2M.js"
    ],
    "dynamicImports": [
-    "vendor/sap-core.vendor-JCDOVINJ.js",
-    "plugins/derive-QZHD4OH3.js",
+    "vendor/sap-core.vendor-6RXZTPQR.js",
+    "plugins/derive-N2VR7QS3.js",
     "c-ALBPS3UC.js",
     "c-2WXGL4TJ.js",
     "c-65EYKVLC.js",
@@ -5165,8 +5165,8 @@
    ],
    "dynamicImports": []
   },
-  "loader-RBO5F4W7.js": {
-   "sha256": "59319be7105cb8165160eddcd42df9a4bcbe14705952c9186f17aa06b1704903",
+  "loader-MCTD4V7L.js": {
+   "sha256": "7e26c9366afa9afc29c78b3477bf2acb69de0a67e3e949772526b003fcf0fcf5",
    "bytes": 22278,
    "contentType": "text/javascript; charset=utf-8",
    "imports": [
@@ -5237,8 +5237,8 @@
     "plugins/visitor-menu-LD2DTZMP.js",
     "plugins/bind-text-NX46N5UV.js",
     "plugins/source-AEULST5Q.js",
-    "plugins/derive-QZHD4OH3.js",
-    "sheet/sheet-PLVMUBEJ.js",
+    "plugins/derive-N2VR7QS3.js",
+    "sheet/sheet-UDFHL62K.js",
     "sheet/sheet-view-G4YMGVOK.js",
     "plugins/upgrade-PHO6ODVN.js",
     "live-room/client-SHJQSVJP.js",
@@ -5789,15 +5789,15 @@
    "imports": [],
    "dynamicImports": []
   },
-  "manifest-17855608.js": {
-   "sha256": "1785560838aeee369609d5d07a2666eb5e4c1bfa26ae67b4cb14f9b894fd1d92",
+  "manifest-0F28A6C7.js": {
+   "sha256": "0f28a6c7cc9ce3da9dd8ebe442a04c1c1ffe3339d5bfcf7e6fd94fe73bd59190",
    "bytes": 10640,
    "contentType": "text/javascript; charset=utf-8",
    "imports": [],
    "dynamicImports": []
   },
-  "manifest-edit-C5E961B8.js": {
-   "sha256": "c5e961b888d6e1e491a46e74644db9a77913541202b121d27ae26e330baf39bb",
+  "manifest-edit-BFD06A34.js": {
+   "sha256": "bfd06a3415ae81d3b2ac338902550daaa642164490cf2caf66ea24a54b91876a",
    "bytes": 43970,
    "contentType": "text/javascript; charset=utf-8",
    "imports": [],
