@@ -1,5 +1,5 @@
 name: Platform candidate
-run-name: platform ${{ inputs.attempt }}
+run-name: platform ${{ inputs.attempt }}${{ inputs.mac_runner != '' && format(' on {0}', inputs.mac_runner) || '' }}
 'on':
   workflow_dispatch:
     inputs:
@@ -23,6 +23,11 @@ run-name: platform ${{ inputs.attempt }}
         description: Private R2 archive key
         required: true
         type: string
+      mac_runner:
+        description: Optional macOS runner label override
+        required: false
+        type: string
+        default: ''
 permissions:
   contents: read
 env:
@@ -114,7 +119,7 @@ jobs:
         node trusted/scripts/platform-candidate-transfer.js upload context.json transfer/context.json
   test-macos-1:
     name: test-macos-1
-    runs-on: ${{ vars.MAC_RUNNER || 'warp-macos-15-arm64-6x' }}
+    runs-on: ${{ inputs.mac_runner || vars.MAC_RUNNER || 'warp-macos-15-arm64-6x' }}
     timeout-minutes: 45
     defaults:
       run:
@@ -143,7 +148,7 @@ jobs:
     - verify
   test-macos-2:
     name: test-macos-2
-    runs-on: ${{ vars.MAC_RUNNER || 'warp-macos-15-arm64-6x' }}
+    runs-on: ${{ inputs.mac_runner || vars.MAC_RUNNER || 'warp-macos-15-arm64-6x' }}
     timeout-minutes: 45
     defaults:
       run:
@@ -172,7 +177,7 @@ jobs:
     - verify
   test-macos-3:
     name: test-macos-3
-    runs-on: ${{ vars.MAC_RUNNER || 'warp-macos-15-arm64-6x' }}
+    runs-on: ${{ inputs.mac_runner || vars.MAC_RUNNER || 'warp-macos-15-arm64-6x' }}
     timeout-minutes: 45
     defaults:
       run:
@@ -482,7 +487,7 @@ jobs:
     - verify
   build-macos:
     name: build-macos
-    runs-on: ${{ vars.MAC_RUNNER || 'warp-macos-15-arm64-6x' }}
+    runs-on: ${{ inputs.mac_runner || vars.MAC_RUNNER || 'warp-macos-15-arm64-6x' }}
     timeout-minutes: 90
     defaults:
       run:

@@ -14,15 +14,24 @@ const action = yaml.load(fs.readFileSync(path.join(root, '.github/actions/candid
 const graph = candidateJobGraph();
 
 test('dispatch identity and the entire graph match the platform contract', () => {
-  expect(workflow['run-name']).toBe('platform ${{ inputs.attempt }}');
+  expect(workflow['run-name']).toBe("platform ${{ inputs.attempt }}${{ inputs.mac_runner != '' && format(' on {0}', inputs.mac_runner) || '' }}");
   expect(Object.keys(workflow.on)).toEqual(['workflow_dispatch']);
   const inputs = workflow.on.workflow_dispatch.inputs;
-  expect(Object.keys(inputs).sort()).toEqual(['attempt', 'manifest_identity', 'candidate_sha256', 'app', 'candidate_key'].sort());
-  for (const input of Object.values(inputs)) expect(input).toMatchObject({ required: true, type: 'string' });
+  expect(Object.keys(inputs).sort()).toEqual(['attempt', 'manifest_identity', 'candidate_sha256', 'app', 'candidate_key', 'mac_runner'].sort());
+  for (const input of ['attempt', 'manifest_identity', 'candidate_sha256', 'app', 'candidate_key']) {
+    expect(inputs[input]).toMatchObject({ required: true, type: 'string' });
+  }
+  expect(inputs.mac_runner).toMatchObject({ required: false, type: 'string', default: '' });
   expect(Object.keys(workflow.jobs)).toEqual(graph.map(job => job.id));
   for (const job of graph) {
     expect(workflow.jobs[job.id].name).toBe(job.id);
     expect(workflow.jobs[job.id].needs || []).toEqual(job.needs);
+  }
+});
+
+test('every macOS job can be rerouted through the mac_runner input', () => {
+  for (const id of ['test-macos-1', 'test-macos-2', 'test-macos-3', 'build-macos']) {
+    expect(workflow.jobs[id]['runs-on']).toBe("${{ inputs.mac_runner || vars.MAC_RUNNER || 'warp-macos-15-arm64-6x' }}");
   }
 });
 
