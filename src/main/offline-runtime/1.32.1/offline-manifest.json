@@ -1,17 +1,17 @@
 {
   "schema": 1,
-  "version": "1.32.0",
-  "chunkBuild": "3e83f880c160acdf71bfdf2b4deb63fbafa790d31b8fc3b8dde13c962067e609",
+  "version": "1.32.1",
+  "chunkBuild": "840b4ed3b8fdae80049b730fc75c5fa9ca81f303ef15baf81d2a18971e2d7d20",
   "files": {
     "all.js": {
       "source": "dist/all.js",
-      "sha256": "5b7f462e111a934be9eec211d033d8fe076ee4b82950b91d908f7c9b9412a63a",
+      "sha256": "20a3d5221959af0149024a4445fe36fcb0d4a793a6c4a6027ed109cbdeb808fb",
       "bytes": 4115,
       "type": "text/javascript; charset=utf-8"
     },
     "analytics.js": {
       "source": "dist/analytics.js",
-      "sha256": "86b64e556547e996a4f5f1d200893afe6a7de489ff831ae0c4af979cdfca678e",
+      "sha256": "7c399c6b95a051d8e4b0fbba09bb946e42a61adfa67a9cffe8b87291673f5fd3",
       "bytes": 15932,
       "type": "text/javascript; charset=utf-8"
     },
@@ -29,55 +29,55 @@
     },
     "clay-dom.js": {
       "source": "dist/clay-dom.js",
-      "sha256": "0da300600efe5482d6ad2ed4081a584a736c8179a75bb0d8baf1e815e25edc54",
+      "sha256": "ce5bf2a6aaff7b1c66fdc2df419f35778bca5061325d0df9946633382a60f2e5",
       "bytes": 4060,
       "type": "text/javascript; charset=utf-8"
     },
     "clay-events.js": {
       "source": "dist/clay-events.js",
-      "sha256": "e4e726c262e40bdba3adebb9cd50bca85cac3f605fde248eae128bf6cc5e4c3a",
+      "sha256": "f493799117a9909886375584433811ce76aa26f503109ea416982b03a010a5d6",
       "bytes": 5284,
       "type": "text/javascript; charset=utf-8"
     },
     "clay-internals.js": {
       "source": "dist/clay-internals.js",
-      "sha256": "916d272e92eb01ff0ff3ebb7343d03bd11453b4dffe5c6614d5e19b4432e99c7",
+      "sha256": "606def48e9e7c2a7d972e257636c1494f09e0949c901a000cda7232d2f2df865",
       "bytes": 4500,
       "type": "text/javascript; charset=utf-8"
     },
     "clay-options.js": {
       "source": "dist/clay-options.js",
-      "sha256": "5533030ce87afec3bce22e07fbd60db7ad7e1859a8322215d7e541490af3e4f1",
+      "sha256": "ecf13ce07a7f7e60286082a2c5b139b55e2d09cd56e3755a1d6ccecb5c476cd9",
       "bytes": 4468,
       "type": "text/javascript; charset=utf-8"
     },
     "clay-router.js": {
       "source": "dist/clay-router.js",
-      "sha256": "a90842b9c4378ed79507f1307359ae063c4142a18943752ac93d3cc4bdd1ab96",
+      "sha256": "7c905db6efd78f35df65279578c0ee5db51aa90a72a46c6dd0a0fa33f15a8e48",
       "bytes": 4556,
       "type": "text/javascript; charset=utf-8"
     },
     "clay-ui.js": {
       "source": "dist/clay-ui.js",
-      "sha256": "ba77ef8e1366dd3dd5f771c141242f8a5ab1bb7aaf14e8e09dd42db9c8b89284",
+      "sha256": "92bf2ee95db423068a810734c16a6c69040f65fa2356e53059cab4e3e80205c5",
       "bytes": 4765,
       "type": "text/javascript; charset=utf-8"
     },
     "clay-utils.js": {
       "source": "dist/clay-utils.js",
-      "sha256": "e72e2b4a2f23fabdbe77a42aa73b6965dcc8caa06e04fe17c9dffce95a85a99b",
+      "sha256": "4f70a1c82ba08bd4fadff456f2b5ced3d009b75f323eacdf442caeffbde9780e",
       "bytes": 4065,
       "type": "text/javascript; charset=utf-8"
     },
     "clay.js": {
       "source": "dist/clay.js",
-      "sha256": "d5c475b3090bc0dec8767c164e31e9b521c797b2ef35e472bc7f63b255b7e651",
+      "sha256": "af293beb0500cd6fb2ab90f0cecb93f6d0367139ad9e1f9d7e32494172ee4605",
       "bytes": 8130,
       "type": "text/javascript; charset=utf-8"
     },
     "clay.standalone.js": {
       "source": "dist/clay.standalone.js",
-      "sha256": "8b0f6e6a586c37f59ed564a8d4aab7ef3405c0580b4eff01a8e6a817c9bea197",
+      "sha256": "7acceb7ec842ba2ce72602b71ff2f6a7db667db294637508d2e1599cd92ca542",
       "bytes": 9447879,
       "type": "text/javascript; charset=utf-8"
     },
@@ -2271,9 +2271,9 @@
       "bytes": 22863,
       "type": "text/javascript; charset=utf-8"
     },
-    "m/manifest-F7A80450.js": {
-      "source": "dist/m/manifest-F7A80450.js",
-      "sha256": "f7a80450efc386b93c12ef53d369a012fb446fdda7ed51767d58ee79892f3fc4",
+    "m/manifest-82801DBC.js": {
+      "source": "dist/m/manifest-82801DBC.js",
+      "sha256": "82801dbc5d8203160485471284011ce87c5939f6bdf0e3b0c9667820b53df7b5",
       "bytes": 11515,
       "type": "text/javascript; charset=utf-8"
     },
@@ -2285,7 +2285,7 @@
     },
     "m/manifest.json": {
       "source": "dist/m/manifest.json",
-      "sha256": "dff16bb38bfdcd2318f296413cf77b98259127192e7125d319a140e5a0366806",
+      "sha256": "f792e0e5a18e454c29765bb6b36ba9a62072b9b89c02ce346a6f5e7d6fe5fc60",
       "bytes": 160891,
       "type": "application/json"
     },

@@ -1,9 +1,9 @@
 {
  "schema": 1,
  "package": "@panphora/clayjs",
- "version": "1.32.0",
- "build": "3e83f880c160acdf71bfdf2b4deb63fbafa790d31b8fc3b8dde13c962067e609",
- "runtime": "manifest-F7A80450.js",
+ "version": "1.32.1",
+ "build": "840b4ed3b8fdae80049b730fc75c5fa9ca81f303ef15baf81d2a18971e2d7d20",
+ "runtime": "manifest-82801DBC.js",
  "edit": "manifest-edit-88E29CAA.js",
  "entries": {
   "core/page-open.js": "c-MAEIOWZK.js",
@@ -5941,8 +5941,8 @@
    "imports": [],
    "dynamicImports": []
   },
-  "manifest-F7A80450.js": {
-   "sha256": "f7a80450efc386b93c12ef53d369a012fb446fdda7ed51767d58ee79892f3fc4",
+  "manifest-82801DBC.js": {
+   "sha256": "82801dbc5d8203160485471284011ce87c5939f6bdf0e3b0c9667820b53df7b5",
    "bytes": 11515,
    "contentType": "text/javascript; charset=utf-8",
    "imports": [],

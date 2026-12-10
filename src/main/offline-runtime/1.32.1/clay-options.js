@@ -1,11 +1,11 @@
-/* clay-utils.js — clayjs satellite: clay.utils = { throttle, debounce, cookie, slugify, copyToClipboard }. https://clayjs.com */
+/* clay-options.js — clayjs satellite: option:/option-not:/show-when:/hide-when: visibility. https://clayjs.com */
 (function () {
   var clay = window.clay = window.clay || {};
   clay.loaded = clay.loaded || {};
 
   var script = document.currentScript;
   if (!script || !script.src) {
-    console.error("clay-utils: could not determine my own URL (load me with a classic <script src=...>, not type=\"module\")");
+    console.error("clay-options: could not determine my own URL (load me with a classic <script src=...>, not type=\"module\")");
     return;
   }
   var url = new URL(script.src, location.href);
@@ -70,15 +70,24 @@
     });
   }
   return { tree: tree, runtime: clay.__runtime };
-})({"dir":"m/","manifest":"manifest-F7A80450.js","edit":"manifest-edit-88E29CAA.js","preload":["utils/index-4TJCVLT7.js","c-UL2YUY52.js","c-GQ6F6IDK.js","c-P7KNDG34.js","c-VHNSBD2M.js","manifest-F7A80450.js"]})
+})({"dir":"m/","manifest":"manifest-82801DBC.js","edit":"manifest-edit-88E29CAA.js","preload":["options/options-43QX65AB.js","c-7SWMYKAI.js","c-ICMYSWF7.js","c-IJUK2GPW.js","c-JOO4GFCL.js","c-2YYDMLNZ.js","c-IQ3UUIZU.js","c-6LR6FKYY.js","c-WRBKEJD4.js","c-VHNSBD2M.js","manifest-82801DBC.js"]})
 
-  clay.loaded.utils = __clayChunks.runtime.then(function (R) {
-  if (!R.chunks) return import(__clayChunks.tree + "/src/utils/index.js");
-  var file = R.manifest.entries["utils/index.js"];
-  if (!file) throw new Error("clayjs: release " + R.manifest.version + " has no utils/index.js");
+  // Subscribes to the mutation hub (observes document.body); wait for DOM ready.
+  function domReady() {
+    return new Promise(function (r) {
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", r);
+      else r();
+    });
+  }
+
+  clay.loaded.options = domReady()
+    .then(function () { return __clayChunks.runtime.then(function (R) {
+  if (!R.chunks) return import(__clayChunks.tree + "/src/options/options.js");
+  var file = R.manifest.entries["options/options.js"];
+  if (!file) throw new Error("clayjs: release " + R.manifest.version + " has no options/options.js");
   return import(R.dir + file);
-})
-    .catch(function (err) { console.error("clay-utils failed to load:", err); throw err; });
+}); })
+    .catch(function (err) { console.error("clay-options failed to load:", err); throw err; });
   // Mark handled: see clay-ui.js.
-  clay.loaded.utils.catch(function () {});
+  clay.loaded.options.catch(function () {});
 })();

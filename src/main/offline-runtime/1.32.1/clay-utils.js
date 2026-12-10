@@ -1,11 +1,11 @@
-/* clay-events.js — clayjs satellite: onclickaway, onclickchildren, onclone, onmutation, onpagemutation, onrender. https://clayjs.com */
+/* clay-utils.js — clayjs satellite: clay.utils = { throttle, debounce, cookie, slugify, copyToClipboard }. https://clayjs.com */
 (function () {
   var clay = window.clay = window.clay || {};
   clay.loaded = clay.loaded || {};
 
   var script = document.currentScript;
   if (!script || !script.src) {
-    console.error("clay-events: could not determine my own URL (load me with a classic <script src=...>, not type=\"module\")");
+    console.error("clay-utils: could not determine my own URL (load me with a classic <script src=...>, not type=\"module\")");
     return;
   }
   var url = new URL(script.src, location.href);
@@ -70,34 +70,15 @@
     });
   }
   return { tree: tree, runtime: clay.__runtime };
-})({"dir":"m/","manifest":"manifest-F7A80450.js","edit":"manifest-edit-88E29CAA.js","preload":["events/index-XQ5HNOYJ.js","c-ICMYSWF7.js","c-IJUK2GPW.js","c-JOO4GFCL.js","c-2YYDMLNZ.js","c-IQ3UUIZU.js","c-6LR6FKYY.js","c-WRBKEJD4.js","c-VHNSBD2M.js","manifest-F7A80450.js"]})
+})({"dir":"m/","manifest":"manifest-82801DBC.js","edit":"manifest-edit-88E29CAA.js","preload":["utils/index-4TJCVLT7.js","c-UL2YUY52.js","c-GQ6F6IDK.js","c-P7KNDG34.js","c-VHNSBD2M.js","manifest-82801DBC.js"]})
 
-  // The mutation-backed attrs subscribe to a hub that observes document.body, so
-  // wait for DOM ready before importing (same gate as clay.js).
-  function domReady() {
-    return new Promise(function (r) {
-      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", r);
-      else r();
-    });
-  }
-
-  // [onrender] sweeps the whole document the moment that import resolves, and those
-  // handlers routinely reach for clay-dom's element helpers (this.val, this.exec,
-  // this.nearest). The two satellites are independent dynamic imports with nothing
-  // ordering them, so on a cold load events can win and every handler throws
-  // "Cannot read properties of undefined". By DOM ready every satellite tag has run,
-  // so clay.loaded.dom is present exactly when clay-dom.js is on the page: wait for it
-  // then, proceed when it is absent. A clay-dom that failed to load must not take
-  // events down with it, so its rejection is swallowed here rather than chained.
-  clay.loaded.events = domReady()
-    .then(function () { return clay.loaded.dom && clay.loaded.dom.catch(function () {}); })
-    .then(function () { return __clayChunks.runtime.then(function (R) {
-  if (!R.chunks) return import(__clayChunks.tree + "/src/events/index.js");
-  var file = R.manifest.entries["events/index.js"];
-  if (!file) throw new Error("clayjs: release " + R.manifest.version + " has no events/index.js");
+  clay.loaded.utils = __clayChunks.runtime.then(function (R) {
+  if (!R.chunks) return import(__clayChunks.tree + "/src/utils/index.js");
+  var file = R.manifest.entries["utils/index.js"];
+  if (!file) throw new Error("clayjs: release " + R.manifest.version + " has no utils/index.js");
   return import(R.dir + file);
-}); })
-    .catch(function (err) { console.error("clay-events failed to load:", err); throw err; });
+})
+    .catch(function (err) { console.error("clay-utils failed to load:", err); throw err; });
   // Mark handled: see clay-ui.js.
-  clay.loaded.events.catch(function () {});
+  clay.loaded.utils.catch(function () {});
 })();

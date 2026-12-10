@@ -1,11 +1,11 @@
-/* clay-ui.js — clayjs satellite: toasts, modals, ask/confirm/tell dialogs, auto clay:save-* feedback. https://clayjs.com */
+/* clay-internals.js — clayjs satellite: clay.internals = the supported low-level surface (snapshot, region policy, save lane). https://clayjs.com */
 (function () {
   var clay = window.clay = window.clay || {};
   clay.loaded = clay.loaded || {};
 
   var script = document.currentScript;
   if (!script || !script.src) {
-    console.error("clay-ui: could not determine my own URL (load me with a classic <script src=...>, not type=\"module\")");
+    console.error("clay-internals: could not determine my own URL (load me with a classic <script src=...>, not type=\"module\")");
     return;
   }
   var url = new URL(script.src, location.href);
@@ -70,26 +70,16 @@
     });
   }
   return { tree: tree, runtime: clay.__runtime };
-})({"dir":"m/","manifest":"manifest-F7A80450.js","edit":"manifest-edit-88E29CAA.js","preload":["ui/index-I374ABWX.js","c-AVPWYS46.js","c-WXZ3HBLU.js","c-H6IW4762.js","c-XDR74PBZ.js","c-5RZNFTWD.js","c-A5LASUEZ.js","c-NUHP2XDB.js","c-PKCCHJ5X.js","c-QHWJ5ZIJ.js","c-4JZDZFF6.js","c-46XYM55L.js","c-UVS6C3GA.js","c-R7JZFY7U.js","c-IQ3UUIZU.js","c-6LR6FKYY.js","c-WRBKEJD4.js","c-UL2YUY52.js","c-VKEDWYDF.js","c-5KXDKC5G.js","c-VHNSBD2M.js","manifest-F7A80450.js"]})
+})({"dir":"m/","manifest":"manifest-82801DBC.js","edit":"manifest-edit-88E29CAA.js","preload":["internals/index-HPC4T3R4.js","c-RMWRU2H2.js","c-HWCPPWI4.js","c-PGSBXHUE.js","c-GTI5RK75.js","c-QPMBGAEC.js","c-2NST2CBG.js","c-P7KNDG34.js","c-JN7BZU4M.js","c-6LR6FKYY.js","c-WRBKEJD4.js","c-7VRRDAPW.js","c-VSIR3TYZ.js","c-IJUK2GPW.js","c-JPQYG7CW.js","c-EB5Z5W4D.js","c-JFCPW33M.js","c-JOO4GFCL.js","c-2YYDMLNZ.js","c-IQ3UUIZU.js","c-VHNSBD2M.js","manifest-82801DBC.js"]})
 
-  // Toasts and dialogs append to document.body, so `loaded.ui` must not resolve
-  // before the DOM is ready (same gate as clay-events).
-  function domReady() {
-    return new Promise(function (r) {
-      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", r);
-      else r();
-    });
-  }
-
-  clay.loaded.ui = domReady()
-    .then(function () { return __clayChunks.runtime.then(function (R) {
-  if (!R.chunks) return import(__clayChunks.tree + "/src/ui/index.js");
-  var file = R.manifest.entries["ui/index.js"];
-  if (!file) throw new Error("clayjs: release " + R.manifest.version + " has no ui/index.js");
+  // No DOM gate: nothing here touches document.body at import time, unlike clay-ui.
+  clay.loaded.internals = __clayChunks.runtime.then(function (R) {
+  if (!R.chunks) return import(__clayChunks.tree + "/src/internals/index.js");
+  var file = R.manifest.entries["internals/index.js"];
+  if (!file) throw new Error("clayjs: release " + R.manifest.version + " has no internals/index.js");
   return import(R.dir + file);
-}); })
-    .catch(function (err) { console.error("clay-ui failed to load:", err); throw err; });
+})
+    .catch(function (err) { console.error("clay-internals failed to load:", err); throw err; });
   // Mark handled: a blocked satellite must not emit an unhandled rejection.
-  // Consumers who await clay.loaded.ui still get the error.
-  clay.loaded.ui.catch(function () {});
+  clay.loaded.internals.catch(function () {});
 })();
