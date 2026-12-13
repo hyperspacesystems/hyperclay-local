@@ -45,9 +45,8 @@
 </head>
 <body id="top">
 
-  <aside class="retired-notice" role="note">
-    <p>Every Hyperclay Local feature is now in HTML Clay. <a href="https://htmlclay.com/">Switch to HTML Clay</a> and read the <a href="https://htmlclay.com/docs/">HTML Clay docs</a>.</p>
-  </aside>
+  <p class="deprecated-bar" role="note">Hyperclay Local is deprecated and no longer updated or supported.<a href="https://htmlclay.com/">Use HTML Clay instead</a></p>
+  <script>(() => { const b = document.querySelector('.deprecated-bar'); if (!b) return; const set = () => document.documentElement.style.setProperty('--dep', b.offsetHeight + 'px'); set(); if (window.ResizeObserver) new ResizeObserver(set).observe(b); })();</script>
 
   <header class="site-header">
     <div class="header-inner">
