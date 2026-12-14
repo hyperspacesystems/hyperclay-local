@@ -265,10 +265,12 @@ async function serveHtml(req, res, filePath, frame = null, baseDir = null, name 
   const html = await logicalBytes(baseDir, name, await fs.readFile(filePath));
   const etag = documentEtag(html);
   // ClayJS's source plugin asks for the canonical bytes with this header; it must
-  // get them unprojected, or it would save this host's local URLs back to disk.
-  const served = req.get('Clay-Source') === '1' ? html : projectServed(req, html);
+  // get them unprojected, or it would save this host's local URLs back to disk. A plain
+  // read (not a page load, spec section 4) is the stored file for the same reason: a
+  // tool that reads the file and writes it back keeps the public URLs.
+  const served = req.get('Clay-Source') === '1' || !isPageLoad(req) ? html : projectServed(req, html);
   res.set('Content-Type', 'text/html');
-  res.set('Vary', 'Clay-Source');
+  res.set('Vary', 'Clay-Source, Sec-Fetch-Dest');
   const stamped = injectDocumentEtag(served, etag);
   if (!frame) return res.send(stamped);
   const { injectWorkspaceBridge } = require('@panphora/hyperclay-workspace/server');
@@ -291,6 +293,14 @@ async function serveHtml(req, res, filePath, frame = null, baseDir = null, name 
 // with no network. Only the response changes: the file keeps its bytes, and the
 // stamp below still describes the bytes on disk.
 const warnedUnavailable = new Set();
+
+// A page load in the spec's sense (section 4): a navigation that shows the file, which
+// browsers mark Sec-Fetch-Dest document, iframe or frame. Every other read, a page's own
+// fetch, a command-line tool, a request with no header, gets the stored file.
+function isPageLoad(req) {
+  const dest = req.get('Sec-Fetch-Dest');
+  return dest === 'document' || dest === 'iframe' || dest === 'frame';
+}
 
 function projectServed(req, html) {
   const text = html.toString('utf8');

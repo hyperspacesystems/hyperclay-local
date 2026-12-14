@@ -76,8 +76,8 @@ const file = (name = 'index.html') => path.join(dir, name);
 // Bytes in, bytes out: a served document is compared against the file.
 const text = (res) => res.body.toString('utf8');
 
-const send = (target) =>
-  request(app).get(target).buffer().parse((r, cb) => {
+const send = (target, headers = {}) =>
+  request(app).get(target).set(headers).buffer().parse((r, cb) => {
     const chunks_ = [];
     r.on('data', (c) => chunks_.push(c));
     r.on('end', () => cb(null, Buffer.concat(chunks_)));
@@ -193,7 +193,7 @@ describe('a switch to edit has every file it loads, offline', () => {
     await fs.writeFile(file(), template);
     const onDisk = await fs.readFile(file(), 'utf8');
 
-    const served = await send('/index.html');
+    const served = await send('/index.html', { 'Sec-Fetch-Dest': 'document' });
     const servedHtml = text(served);
     expect(servedHtml).toContain(`src="/_/clayjs/${selected}/clay.js?plugins=blockeditor,menu,indicator"`);
     expect(servedHtml).toContain('id="clay-runtime-map"');
@@ -210,7 +210,7 @@ describe('a switch to edit has every file it loads, offline', () => {
     expect(written).toContain('edited offline');
     expect(written).toBe(onDisk.replace('<p data-id="p1"></p>', '<p data-id="p1">edited offline</p>'));
 
-    const reopened = await send('/index.html');
+    const reopened = await send('/index.html', { 'Sec-Fetch-Dest': 'document' });
     expect(reopened.status).toBe(200);
     expect(text(reopened)).toContain(`src="/_/clayjs/${selected}/clay.js?plugins=blockeditor,menu,indicator"`);
     expect(text(reopened)).toContain('edited offline');

@@ -108,7 +108,7 @@ describe('a saved document that was served projected is stored canonical', () =>
     await fs.writeFile(file(), WITH_RUNTIME(''));
     const onDisk = await stored();
 
-    const served = await send('/index.html');
+    const served = await send('/index.html', { headers: { 'Sec-Fetch-Dest': 'document' } });
     const servedHtml = text(served);
     expect(servedHtml).toContain(`src="/_/clayjs/${selected}/clay.js?plugins=sortable,people,upload,sync,ai-edit"`);
     expect(servedHtml).toContain(`src="/_/clayjs/${selected}/clay-router.js"`);
@@ -125,7 +125,7 @@ describe('a saved document that was served projected is stored canonical', () =>
     expect(written).toContain('https://clayjs.com/v1/clay.js?plugins=');
     expect(res.body.etag).toBe(documentEtag(Buffer.from(written, 'utf8')));
 
-    const reopened = await send('/index.html');
+    const reopened = await send('/index.html', { headers: { 'Sec-Fetch-Dest': 'document' } });
     expect(text(reopened)).toContain(`src="/_/clayjs/${selected}/clay.js?plugins=sortable,people,upload,sync,ai-edit"`);
     expect(text(reopened)).toContain('id="clay-runtime-map"');
     expect(servedDocumentEtag(reopened.body)).toBe(documentEtag(Buffer.from(written, 'utf8')));

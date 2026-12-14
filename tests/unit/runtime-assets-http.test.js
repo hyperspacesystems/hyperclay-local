@@ -147,7 +147,7 @@ describe('a served document points its runtime at this host', () => {
     await fs.writeFile(file('index.html'), WITH_RUNTIME(''));
     const onDisk = await fs.readFile(file('index.html'));
 
-    const res = await send('/index.html');
+    const res = await send('/index.html', { headers: { 'Sec-Fetch-Dest': 'document' } });
     const html = text(res);
 
     expect(res.status).toBe(200);
@@ -156,7 +156,7 @@ describe('a served document points its runtime at this host', () => {
     expect(html).toContain(`src="/_/clayjs/${selected}/clay-router.js"`);
     expect(html).toContain('id="clay-runtime-map"');
     expect(html).not.toContain('src="https://clayjs.com');
-    expect(res.headers.vary).toBe('Clay-Source');
+    expect(res.headers.vary).toBe('Clay-Source, Sec-Fetch-Dest');
 
     // The stamp still describes the bytes on disk, and the file is untouched.
     expect(servedDocumentEtag(res.body)).toBe(documentEtag(onDisk));
@@ -173,10 +173,27 @@ describe('a served document points its runtime at this host', () => {
     const res = await send('/index.html', { headers: { 'Clay-Source': '1' } });
 
     expect(res.status).toBe(200);
-    expect(res.headers.vary).toBe('Clay-Source');
+    expect(res.headers.vary).toBe('Clay-Source, Sec-Fetch-Dest');
     expect(Buffer.compare(res.body, injectDocumentEtag(onDisk, documentEtag(onDisk)))).toBe(0);
     expect(text(res)).toContain('https://clayjs.com/v1/clay.js?plugins=');
     expect(text(res)).not.toContain('clay-runtime-map');
+  });
+
+  // Only a page load is projected (spec section 4). A plain read, a page's own fetch or a
+  // tool that sends no Sec-Fetch-Dest, is the stored file, so whatever writes it back keeps
+  // the public URLs.
+  test('a plain read keeps the public runtime URLs, and a page load is projected', async () => {
+    await fs.writeFile(file('index.html'), WITH_RUNTIME(''));
+    for (const headers of [{}, { 'Sec-Fetch-Dest': 'empty' }, { 'Sec-Fetch-Dest': 'script' }]) {
+      const html = text(await send('/index.html', { headers }));
+      expect({ headers, projected: html.includes('/_/clayjs/') || html.includes('clay-runtime-map') }).toEqual({ headers, projected: false });
+      expect(html).toContain('src="https://clayjs.com/v1/sap.js"');
+    }
+    for (const dest of ['document', 'iframe', 'frame']) {
+      const res = await send('/index.html', { headers: { 'Sec-Fetch-Dest': dest } });
+      expect({ dest, projected: text(res).includes(`src="/_/clayjs/${selected}/sap.js"`) }).toEqual({ dest, projected: true });
+      expect(res.headers.vary).toBe('Clay-Source, Sec-Fetch-Dest');
+    }
   });
 
   test('a document with no runtime URL is served byte for byte', async () => {
@@ -192,7 +209,7 @@ describe('a served document points its runtime at this host', () => {
     await fs.mkdir(file('notes', '2026'), { recursive: true });
     await fs.writeFile(file('notes', '2026', 'doc.html'), WITH_RUNTIME('  '));
 
-    const res = await send('/notes/2026/doc.html');
+    const res = await send('/notes/2026/doc.html', { headers: { 'Sec-Fetch-Dest': 'document' } });
 
     expect(res.status).toBe(200);
     expect(text(res)).toContain(`src="/_/clayjs/${selected}/clay.js?plugins=sortable,people,upload,sync,ai-edit"`);
@@ -204,7 +221,7 @@ describe('a served document points its runtime at this host', () => {
   test('a document naming a release this host does not carry says why', async () => {
     await fs.writeFile(file('index.html'), DOC('<script src="https://clayjs.com/9.0.0/clay.js"></script>'));
 
-    const res = await send('/index.html');
+    const res = await send('/index.html', { headers: { 'Sec-Fetch-Dest': 'document' } });
 
     expect(res.status).toBe(200);
     expect(res.headers['clay-runtime-unavailable']).toMatch(/^release-missing/);
@@ -223,7 +240,7 @@ describe('a served document points its runtime at this host', () => {
       : `<link rel="stylesheet" href="${aliasURL}">`;
     await fs.writeFile(file('index.html'), DOC(tag));
 
-    const res = await send('/index.html');
+    const res = await send('/index.html', { headers: { 'Sec-Fetch-Dest': 'document' } });
 
     expect(res.status).toBe(200);
     expect(res.headers['clay-runtime-unavailable']).toBeUndefined();
@@ -258,7 +275,7 @@ describe('a framed workspace request', () => {
       workspaceFrame: (rootId, rel, wireId) => ({ wireId, shellOrigin: 'http://localhost:4321' }),
     }));
 
-    const res = await send('/index.html?workspace-frame=7', { server: framed });
+    const res = await send('/index.html?workspace-frame=7', { server: framed, headers: { 'Sec-Fetch-Dest': 'document' } });
 
     expect(res.status).toBe(200);
     expect(text(res)).toContain('data-hyperclay-bridge');

@@ -127,13 +127,15 @@ let port;
 const file = () => path.join(dir, 'index.html');
 const read = () => fs.readFile(file(), 'utf8');
 
-const send = (target) => request(app).get(target).buffer().parse((res, cb) => {
+const send = (target, headers = {}) => request(app).get(target).set(headers).buffer().parse((res, cb) => {
   const chunks = [];
   res.on('data', (chunk) => chunks.push(chunk));
   res.on('end', () => cb(null, Buffer.concat(chunks)));
 });
 
 const text = (res) => res.body.toString('utf8');
+
+const PAGE = { 'Sec-Fetch-Dest': 'document' };
 
 const save = (html, headers = {}) => {
   const req = request(app)
@@ -171,7 +173,7 @@ describe('a real Journal is served with every runtime, library and font URL proj
     await fs.writeFile(file(), await fixture(name));
 
     const original = resourcesOf(await fixture(name));
-    const resources = resourcesOf(text(await send('/index.html')));
+    const resources = resourcesOf(text(await send('/index.html', PAGE)));
     expect(resources.map((resource_) => resource_.tag)).toEqual(original.map((resource_) => resource_.tag));
 
     let projected = 0;
@@ -195,7 +197,7 @@ describe('a real Journal is served with every runtime, library and font URL proj
   test.each(NAMES)('%s: every projected URL serves the bundle\'s bytes and type', async (name) => {
     await fs.writeFile(file(), await fixture(name));
 
-    const resources = resourcesOf(text(await send('/index.html')))
+    const resources = resourcesOf(text(await send('/index.html', PAGE)))
       .filter((resource_) => resource_.url.startsWith(LOCAL));
     expect(resources.length).toBeGreaterThan(0);
 
@@ -215,7 +217,7 @@ describe('a real Journal is served with every runtime, library and font URL proj
 describe('an old Journal\'s exact CDN libraries resolve to the packaged compatibility files', () => {
   test.each(['journal-1.0.0.html', 'journal-1.1.0.html'])('%s: OverType and highlight.js load from the bundle', async (name) => {
     await fs.writeFile(file(), await fixture(name));
-    const html = text(await send('/index.html'));
+    const html = text(await send('/index.html', PAGE));
     expect(CLASSIC.length).toBe(2);
 
     for (const [originalURL, locked] of CLASSIC) {
@@ -242,7 +244,7 @@ describe('an old Journal\'s exact CDN libraries resolve to the packaged compatib
     const scripts = ['https://clayjs.com/v1/clay.js', ...untouched].map((url) => `<script src="${url}"></script>`);
     await fs.writeFile(file(), `<!DOCTYPE html>\n<html lang="en">\n<head>\n${scripts.join('\n')}\n</head>\n<body><p>hi</p></body>\n</html>`);
 
-    const html = text(await send('/index.html'));
+    const html = text(await send('/index.html', PAGE));
     expect(html).toContain(`src="${LOCAL}clay.js"`);
     for (const url of untouched) expect(html).toContain(`src="${url}"`);
     expect(html).not.toContain('compat/');
@@ -252,7 +254,7 @@ describe('an old Journal\'s exact CDN libraries resolve to the packaged compatib
 describe('the Google Fonts stylesheet alias is served from the bundle', () => {
   test.each(NAMES)('%s: its own url() references resolve to packaged fonts', async (name) => {
     await fs.writeFile(file(), await fixture(name));
-    const resource_ = resourcesOf(text(await send('/index.html')))
+    const resource_ = resourcesOf(text(await send('/index.html', PAGE)))
       .find((found) => found.url === `${LOCAL}fonts/ibm-plex.css`);
     expect(resource_).toBeTruthy();
 
@@ -331,7 +333,7 @@ describe('the Google Fonts alias answers the packaged stylesheet with its fonts 
 describe('the current Journal\'s late library loads come from the same bundle', () => {
   test('overtype, marked, highlight and two languages all serve with the index\'s hash', async () => {
     await fs.writeFile(file(), await fixture('journal-current.html'));
-    const html = text(await send('/index.html'));
+    const html = text(await send('/index.html', PAGE));
 
     const clayJS = text(await send(`${LOCAL}clay.js`));
     const at = clayJS.lastIndexOf('({');
@@ -367,7 +369,7 @@ describe('a Journal entry written offline saves canonical and reopens projected'
     const original = await fixture(name);
     await fs.writeFile(file(), original);
 
-    const served = await send('/index.html');
+    const served = await send('/index.html', PAGE);
     const edited = addEntry(text(served), { id: ID, body: BODY });
     const res = await save(edited, { 'If-Match': servedDocumentEtag(served.body) });
     expect([res.status, res.body.msg]).toEqual([200, 'Saved']);
@@ -383,7 +385,7 @@ describe('a Journal entry written offline saves canonical and reopens projected'
     expect(withoutEscapedAmpersands(written))
       .toBe(withoutEscapedAmpersands(addEntry(original, { id: ID, body: BODY })));
 
-    const reopened = text(await send('/index.html'));
+    const reopened = text(await send('/index.html', PAGE));
     expect(resourcesOf(reopened).map((resource_) => resource_.url))
       .toEqual(resourcesOf(text(served)).map((resource_) => resource_.url));
     expect(reopened).toContain('clay-runtime-map');

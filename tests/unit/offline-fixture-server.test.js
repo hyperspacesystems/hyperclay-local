@@ -135,7 +135,7 @@ describe('the offline fixture server', () => {
   });
 
   test('a document with a runtime URL is served projected, and one without is served byte for byte', async () => {
-    const board = await fetchBytes(ready.documents['board.html'].url);
+    const board = await fetchBytes(ready.documents['board.html'].url, { headers: { 'Sec-Fetch-Dest': 'document' } });
     const boardHtml = board.body.toString('utf8');
 
     expect(board.res.status).toBe(200);
