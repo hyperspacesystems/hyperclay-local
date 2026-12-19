@@ -959,6 +959,26 @@ describe('the shared data worker', () => {
     expect(rebuilt.searchParams.getAll('m')).toEqual([`cA:${one}`]);
   });
 
+  test('a port that was behind is told to resync once, not again on every reconnect', async () => {
+    const one = documentUrl('index.html');
+    const a = worker.connect();
+    a.push({ v: 2, type: 'visible' });
+    subscribe(a, one, 'live', 0, 'cA');
+    await waitFor(() => isOpen(a), 'the first port to open');
+    const b = worker.connect();
+    b.push({ v: 2, type: 'visible' });
+    subscribe(b, one, 'live', 1, 'cB');
+    await waitFor(() => isOpen(b), 'the behind port to open');
+    expect(cursors(b).map((c) => c.resync)).toEqual([true]);
+
+    const openings = openCount(b);
+    HttpEventSource.live()[0].source.drop();
+    await waitFor(() => openCount(b) === openings + 1, 'the behind port to open again');
+    await settle();
+    expect(cursors(b).map((c) => c.resync)).toEqual([true, false]);
+    expect(cursors(a).every((c) => c.resync === false)).toBe(true);
+  });
+
   test('a room event missed while disconnected is repaired by the state read', async () => {
     const name = 'index.html';
     const one = documentUrl(name);

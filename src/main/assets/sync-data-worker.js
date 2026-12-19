@@ -205,6 +205,10 @@ function subscribe(port, meta, msg) {
 function sendCursor(port, meta, sub, resync) {
   const behind = !meta.cursored && meta.since > 0 && meta.since < sub.since && sub.content.size === 0;
   meta.cursored = true;
+  // From here the page holds sub.since: a resync reloads it there, and without one
+  // it already had everything up to it. Left at the subscribe position, every later
+  // rebuild would find the page behind again and make it refetch its whole file.
+  meta.since = sub.since;
   send(port, { type: "cursor", seq: sub.since, resync: resync || behind });
 }
 
