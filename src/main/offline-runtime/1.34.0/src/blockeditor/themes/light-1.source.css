@@ -1,0 +1,311 @@
+/* Light 1: warm paper, Inter body under a Newsreader serif title, hairline chrome that darkens one small step on movement, from the parent bake-off seat. */
+@import url("https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500&family=Inter:wght@400;500;600&display=swap");
+
+@import url("./content.css");
+
+:where(article[data-blockeditor], .blockeditor-shell) {
+  --chart-1: light-dark(#2F5E9E, #8DB0E6);
+  --chart-2: light-dark(#164583, #D9A0C8);
+  --chart-3: light-dark(#5B5953, #A9C98B);
+  --chart-4: light-dark(#23221F, #BBA6E6);
+  --chart-5: light-dark(#A1A09B, #E0B47A);
+  --chart-6: light-dark(#6B6862, #A3A098);
+  --chart-text: light-dark(#23221F, #E7E4DC);
+  --blockeditor-bg: light-dark(#F7F6F2, #1A1A18);
+  --blockeditor-ink: light-dark(#23221F, #E7E4DC);
+  --blockeditor-ink-strong: light-dark(#23221F, #E7E4DC);
+  --blockeditor-ink-soft: light-dark(#5B5953, #A3A098);
+  --blockeditor-ink-faint: light-dark(#A1A09B, #75726B);
+  --blockeditor-rule: light-dark(rgba(35, 34, 31, 0.08), rgba(231, 228, 220, 0.10));
+  --blockeditor-accent: light-dark(#2F5E9E, #8DB0E6);
+  --blockeditor-link: light-dark(#164583, #8DB0E6);
+  --blockeditor-caret: light-dark(#2F5E9E, #8DB0E6);
+  --blockeditor-selection: light-dark(rgba(88, 120, 170, 0.20), rgba(120, 155, 210, 0.28));
+
+  --blockeditor-font: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --blockeditor-font-display: Newsreader, "Iowan Old Style", Georgia, serif;
+  --blockeditor-font-heading: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --blockeditor-font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+  --blockeditor-font-size: 17px;
+  --blockeditor-line-height: 1.65;
+  --blockeditor-measure: 632px;
+  --blockeditor-pad-top: 120px;
+  /* The toolbar's height in this theme: 12px above it, 4px padding, 28px buttons, 1px borders. */
+  --blockeditor-dock-space: 50px;
+  --blockeditor-h1-size: 40px;
+  --blockeditor-h1-weight: 500;
+  --blockeditor-h1-tracking: -0.01em;
+  --blockeditor-h1-line: 1.15;
+  --blockeditor-h2-size: 19px;
+  --blockeditor-h2-weight: 600;
+  --blockeditor-h3-size: 17px;
+  --blockeditor-h3-weight: 600;
+  --blockeditor-block-gap: 0.8em;
+  --blockeditor-indent: 26px;
+
+  --blockeditor-marker: light-dark(#5B5953, #A3A098);
+  --blockeditor-check-size: 15px;
+  --blockeditor-check-radius: 4px;
+  --blockeditor-check-border: light-dark(rgba(35, 34, 31, 0.30), rgba(231, 228, 220, 0.35));
+  --blockeditor-check-fill: light-dark(#5B5953, #A3A098);
+  --blockeditor-check-ink: light-dark(#F7F6F2, #1A1A18);
+  --blockeditor-done-ink: light-dark(#5B5953, #A3A098);
+  --blockeditor-toggle-ink: light-dark(#5B5953, #A3A098);
+  --blockeditor-callout-bg: light-dark(rgba(35, 34, 31, 0.035), rgba(231, 228, 220, 0.05));
+  --blockeditor-callout-line: transparent;
+  --blockeditor-code-bg: light-dark(rgba(35, 34, 31, 0.045), rgba(231, 228, 220, 0.06));
+  --blockeditor-code-ink: light-dark(#23221F, #E7E4DC);
+
+  --blockeditor-chrome-ink-rest: light-dark(rgba(35, 34, 31, 0.66), rgba(231, 228, 220, 0.58));
+  --blockeditor-chrome-ink-moved: light-dark(rgba(35, 34, 31, 0.80), rgba(231, 228, 220, 0.72));
+  --blockeditor-chrome-bg-rest: light-dark(rgba(35, 34, 31, 0.035), rgba(231, 228, 220, 0.035));
+  --blockeditor-chrome-bg-moved: light-dark(rgba(35, 34, 31, 0.06), rgba(231, 228, 220, 0.06));
+  --blockeditor-chrome-line-rest: light-dark(rgba(35, 34, 31, 0.22), rgba(231, 228, 220, 0.22));
+  --blockeditor-chrome-line-moved: light-dark(rgba(35, 34, 31, 0.36), rgba(231, 228, 220, 0.36));
+  --blockeditor-chrome-shadow-rest: none;
+  --blockeditor-chrome-shadow-moved: none;
+  --blockeditor-chrome-radius: 7px;
+  --blockeditor-plus-size: 24px;
+  --blockeditor-fade: 250ms;
+
+  --blockeditor-pop-bg: light-dark(#FBFAF7, #222220);
+  --blockeditor-pop-ink: light-dark(#23221F, #E7E4DC);
+  --blockeditor-pop-muted: light-dark(#5B5953, #A3A098);
+  --blockeditor-pop-line: light-dark(rgba(35, 34, 31, 0.08), rgba(231, 228, 220, 0.10));
+  --blockeditor-pop-shadow: 0 1px 2px light-dark(rgba(35, 34, 31, 0.05), rgba(10, 10, 9, 0.3)), 0 8px 24px light-dark(rgba(35, 34, 31, 0.07), rgba(10, 10, 9, 0.35));
+  --blockeditor-pop-hover: light-dark(rgba(35, 34, 31, 0.06), rgba(231, 228, 220, 0.07));
+  --blockeditor-pop-radius: 12px;
+  --blockeditor-bar-bg: light-dark(#F7F6F2, #1A1A18);
+  --blockeditor-bar-ink: light-dark(#5B5953, #A3A098);
+  --blockeditor-scrim: light-dark(rgba(35, 34, 31, 0.10), rgba(10, 10, 9, 0.35));
+
+  /* The highlight, code and warning colours, paired here so they follow this page's
+     scheme instead of the computer's. */
+  --blockeditor-color-gray: light-dark(#5B5953, #A3A098);
+  --blockeditor-color-brown: light-dark(#8A5A1E, #E0B47A);
+  --blockeditor-color-orange: light-dark(#B4531A, #E8A177);
+  --blockeditor-color-yellow: light-dark(#7A6210, #DEC97A);
+  --blockeditor-color-green: light-dark(#3E6A28, #A9C98B);
+  --blockeditor-color-blue: light-dark(#1F5A8A, #8DB0E6);
+  --blockeditor-color-purple: light-dark(#5E4596, #BBA6E6);
+  --blockeditor-color-pink: light-dark(#A23E6E, #E3A3C4);
+  --blockeditor-color-red: light-dark(#9E3B2F, #E08A7A);
+  --blockeditor-mark-bg-gray: light-dark(rgba(35, 34, 31, 0.12), rgba(231, 228, 220, 0.14));
+  --blockeditor-mark-bg-brown: light-dark(rgba(138, 90, 30, 0.20), rgba(224, 180, 122, 0.22));
+  --blockeditor-mark-bg-orange: light-dark(rgba(180, 83, 26, 0.20), rgba(232, 161, 119, 0.22));
+  --blockeditor-mark-bg-yellow: light-dark(rgba(122, 98, 16, 0.22), rgba(222, 201, 122, 0.24));
+  --blockeditor-mark-bg-green: light-dark(rgba(62, 106, 40, 0.20), rgba(169, 201, 139, 0.22));
+  --blockeditor-mark-bg-blue: light-dark(rgba(31, 90, 138, 0.18), rgba(141, 176, 230, 0.22));
+  --blockeditor-mark-bg-purple: light-dark(rgba(94, 69, 150, 0.18), rgba(187, 166, 230, 0.22));
+  --blockeditor-mark-bg-pink: light-dark(rgba(162, 62, 110, 0.18), rgba(227, 163, 196, 0.22));
+  --blockeditor-mark-bg-red: light-dark(rgba(158, 59, 47, 0.18), rgba(224, 138, 122, 0.22));
+  --blockeditor-code-token-keyword: light-dark(#8A3B6E, #D9A0C8);
+  --blockeditor-code-token-constant: light-dark(#1F5A8A, #8DB0E6);
+  --blockeditor-code-token-string: light-dark(#3E6A28, #A9C98B);
+  --blockeditor-code-token-string-expression: light-dark(#3E6A28, #A9C98B);
+  --blockeditor-code-token-comment: light-dark(#8B877E, #75726B);
+  --blockeditor-code-token-function: light-dark(#5E4596, #BBA6E6);
+  --blockeditor-code-token-parameter: light-dark(#8A5A1E, #E0B47A);
+  --blockeditor-danger: light-dark(#9E3B2F, #E08A7A);
+  --blockeditor-block-selected: light-dark(rgba(88, 120, 170, 0.12), rgba(120, 155, 210, 0.18));
+
+  -webkit-font-smoothing: antialiased;
+}
+
+article[data-blockeditor] figure[data-type="chart"] { --chart-1: light-dark(#2F5E9E, #8DB0E6); --chart-2: light-dark(#164583, #D9A0C8); --chart-3: light-dark(#5B5953, #A9C98B); --chart-4: light-dark(#23221F, #BBA6E6); --chart-5: light-dark(#A1A09B, #E0B47A); --chart-6: light-dark(#6B6862, #A3A098); --chart-text: light-dark(#23221F, #E7E4DC); max-width: 100%; }
+article[data-blockeditor] figure[data-type="chart"] > svg { display: block; width: 100%; height: auto; color: var(--chart-text); font: 12px Inter, sans-serif; }
+
+:is(article[data-blockeditor], .blockeditor-shell) .blockeditor-li {
+  --blockeditor-block-gap: 0.35em;
+}
+
+:is(article[data-blockeditor], .blockeditor-shell .blockeditor-editor) > h1:first-child {
+  margin-bottom: 0.7em;
+}
+
+:is(article[data-blockeditor], .blockeditor-shell .blockeditor-editor) > h2 {
+  margin-top: 1.6em;
+  line-height: 1.4;
+}
+
+:is(article[data-blockeditor], .blockeditor-shell) .blockeditor-li[data-kind="bullet"][data-indent="1"]::before,
+:is(article[data-blockeditor], .blockeditor-shell) .blockeditor-li[data-kind="bullet"][data-indent="3"]::before,
+:is(article[data-blockeditor], .blockeditor-shell) .blockeditor-li[data-kind="bullet"][data-indent="5"]::before,
+:is(article[data-blockeditor], .blockeditor-shell) .blockeditor-li[data-kind="bullet"][data-indent="7"]::before {
+  background: none;
+  border: 1.5px solid currentColor;
+}
+
+:is(article[data-blockeditor], .blockeditor-shell) .blockeditor-li[data-kind="ordered"]::before {
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+:is(article[data-blockeditor], .blockeditor-shell) .blockeditor-li[data-kind="check"]::before {
+  border-width: 1.5px;
+}
+
+:is(article[data-blockeditor], .blockeditor-shell) .blockeditor-li[data-kind="check"][data-checked="true"] {
+  text-decoration-color: var(--blockeditor-check-border);
+}
+
+.blockeditor-shell .blockeditor-toggle-button::before {
+  content: "";
+  display: block;
+  width: 22px;
+  height: 22px;
+  background: currentColor;
+  clip-path: polygon(37.5% 28%, 65.6% 50%, 37.5% 72%);
+}
+
+.blockeditor-shell .blockeditor-dock {
+  gap: 2px;
+  padding: 4px;
+  border-radius: 10px;
+}
+
+.blockeditor-shell .blockeditor-dock .blockeditor-tool,
+.blockeditor-shell .blockeditor-bubble .blockeditor-tool {
+  width: 30px;
+  height: 28px;
+  border-radius: 6px;
+  font: 600 13px/1 Inter, system-ui, sans-serif;
+}
+
+.blockeditor-shell .blockeditor-dock .blockeditor-tool svg,
+.blockeditor-shell .blockeditor-bubble .blockeditor-tool svg {
+  width: 15px;
+  height: 15px;
+}
+
+.blockeditor-shell .blockeditor-dock .blockeditor-tool-turn,
+.blockeditor-shell .blockeditor-bubble .blockeditor-tool-turn {
+  width: auto;
+  gap: 4px;
+  padding: 0 8px;
+  font-weight: 500;
+}
+
+.blockeditor-shell .blockeditor-tool-sep {
+  width: 1px;
+  height: 16px;
+  margin: 0 3px;
+  background: currentColor;
+  opacity: 0.5;
+}
+
+.blockeditor-shell .blockeditor-plus svg {
+  width: 12px;
+  height: 12px;
+}
+
+.blockeditor-shell .blockeditor-bubble {
+  gap: 1px;
+  padding: 3px;
+  border-radius: 9px;
+  color: var(--blockeditor-ink-soft);
+}
+
+.blockeditor-shell .blockeditor-menu {
+  width: 264px;
+  padding: 6px;
+  font-size: 14px;
+}
+
+.blockeditor-shell .blockeditor-menu-title {
+  padding: 6px 10px 8px;
+  font-size: 13px;
+  color: var(--blockeditor-ink-soft);
+  opacity: 0.7;
+}
+
+.blockeditor-shell .blockeditor-menu-item {
+  gap: 10px;
+  padding: 6px 10px;
+  border-radius: 7px;
+}
+
+.blockeditor-shell .blockeditor-menu-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  border: 1px solid var(--blockeditor-rule);
+  color: var(--blockeditor-ink-soft);
+  font: 500 12px/1 Inter, system-ui, sans-serif;
+}
+
+.blockeditor-shell .blockeditor-menu-icon svg {
+  width: 14px;
+  height: 14px;
+}
+
+.blockeditor-shell .blockeditor-menu-hint {
+  margin-left: auto;
+  color: var(--blockeditor-ink-soft);
+  opacity: 0.6;
+  font: 400 12px/1 ui-monospace, Menlo, monospace;
+}
+
+@media (max-width: 560px) {
+  :where(article[data-blockeditor], .blockeditor-shell) {
+    --blockeditor-font-size: 16px;
+    --blockeditor-pad-top: 64px;
+    --blockeditor-h1-size: 30px;
+    --blockeditor-indent: 20px;
+  }
+
+  :is(article[data-blockeditor], .blockeditor-shell .blockeditor-editor) > h1:first-child {
+    margin-bottom: 0.67em;
+  }
+
+  .blockeditor-shell .blockeditor-bubble {
+    border-radius: 0;
+    border-width: 1px 0 0;
+    border-color: var(--blockeditor-rule);
+    box-shadow: none;
+  }
+
+  .blockeditor-shell .blockeditor-bubble .blockeditor-tool {
+    width: 44px;
+    height: 44px;
+  }
+
+  .blockeditor-shell .blockeditor-plus {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+  }
+
+  .blockeditor-shell .blockeditor-menu {
+    width: auto;
+    padding: 6px 8px calc(14px + env(safe-area-inset-bottom));
+    border-radius: 16px 16px 0 0;
+    border-bottom: 0;
+    font-size: 16px;
+  }
+
+  .blockeditor-shell .blockeditor-menu-item {
+    min-height: 48px;
+  }
+
+  .blockeditor-shell .blockeditor-menu-icon {
+    width: 32px;
+    height: 32px;
+  }
+
+  .blockeditor-shell .blockeditor-menu-hint {
+    display: none;
+  }
+}
+
+/* Dark: every colour above pairs its light value with the editor's own dark palette in
+   light-dark(), so the page follows its color-scheme. A document opts in with
+   <meta name="color-scheme" content="light dark"> and then matches the computer; one set
+   to Light or Dark says so on the root, and these two rules pin the scheme. A document
+   without the tag stays light. The chrome's line strengths match in both schemes, so the
+   toolbar reads the same. */
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
