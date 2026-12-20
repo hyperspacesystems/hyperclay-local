@@ -38,7 +38,7 @@ const limits = Object.assign({ maxQueryBytes: 8192 }, self.claySyncLimits);
 // The client id a live member's proof is minted for, and the three room events
 // plus the roster that a member envelope may carry.
 const clientIdPattern = /^[A-Za-z0-9_-]{1,64}$/;
-const namedEvents = ["data", "data-state", "data-writer", "presence"];
+const namedEvents = ["data", "data-state", "data-writer", "presence", "room"];
 
 // key -> { document, lane, since, ready, latest, content, needsResync, ports, index }
 const subs = new Map();

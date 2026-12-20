@@ -499,6 +499,21 @@ describe('the shared data worker', () => {
     expect(openCount(a)).toBe(2);
   });
 
+  // Bug: the worker passed on presence but not the ordered room's events, so a Sheet in
+  // a served folder saw another editor's change only when its room next caught up,
+  // often 10 to 40 seconds later.
+  test('a member passes the ordered room events to its ports at once', async () => {
+    const a = worker.connect();
+    a.push({ v: 2, type: 'visible' });
+    subscribe(a, documentUrl('index.html'), 'live', 0, 'cA');
+    await waitFor(() => isOpen(a), 'the open');
+    const source = HttpEventSource.opened.at(-1).source;
+    const member = [...source.listeners.get('m0')][0];
+    const frame = { gen: '1.1', at: 3, frame: { k: 'act', seq: 3, c: 'cB', n: 1 } };
+    member({ data: JSON.stringify({ event: 'room', data: frame }) });
+    expect(eventsOf(a, 'room')).toEqual([{ v: 2, type: 'event', event: 'room', data: frame }]);
+  });
+
   test('the worker route is marker-gated and serves the file itself', async () => {
     const source = await fs.readFile(WORKER_PATH, 'utf8');
     const served = await request(fixture.origin, { target: '/_/sync/data-worker.js' });
