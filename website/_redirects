@@ -1,0 +1,5 @@
+# Hyperclay Local is retired: its home page sends readers to HTML Clay. The docs Worker answers
+# /docs and the llms files on its own routes, so they stay up. index.html stays in the repo because
+# the release scripts stamp the version and download sizes into it.
+/ https://htmlclay.com/ 301
+/index.html https://htmlclay.com/ 301
