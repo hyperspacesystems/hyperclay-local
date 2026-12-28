@@ -1,0 +1,1 @@
+var t={chip:!1,toasts:!1,savedToast:!1};function i(o){let{status:e,code:s,msg:n}=o??{};return!s||!n||!(e>=400&&e<500)?{detail:"",actions:[]}:{detail:n,actions:e===401?[{label:"Sign in",onClick:()=>window.open(location.href,"_blank","noopener")}]:[]}}var l=Symbol.for("clay.saveFailureClaimed");export{t as a,i as b,l as c};

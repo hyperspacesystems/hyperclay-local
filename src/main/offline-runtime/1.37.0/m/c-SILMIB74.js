@@ -1,0 +1,1 @@
+var s=null,n=()=>s??=import("./c-UL3NK4W3.js").catch(t=>{throw s=null,t}),o=t=>(...i)=>{n().then(e=>(t?e[t]:e.default)(...i))},a=o(null),l=a,c=(...t)=>(window.clay?.toast??a)(...t),r=o("toastPersistent"),d=()=>{n().catch(()=>{})},p=(...t)=>{(s||typeof window.clay?.toastPersistent=="function")&&o("dismissPersistent")(...t)};export{l as a,c as b,r as c,d,p as e};
