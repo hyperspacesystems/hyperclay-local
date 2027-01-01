@@ -51,7 +51,7 @@ async function assertTrashDirectory(root) {
 }
 
 // The two writes the workspace commands make outside the document host. A host
-// that owns the filesystem (HTML Clay's Go host) passes its own.
+// that owns the filesystem (Hyperclay Desktop's Go host) passes its own.
 const nodeFiles = {
   mkdir: destination => fs.mkdir(destination),
   async emptyTrash(trash) {
@@ -60,7 +60,7 @@ const nodeFiles = {
 };
 
 // Local's own write locks. A host that orders writes itself and consults the
-// process this runs in (HTML Clay's Go host and its service) passes ones that do
+// process this runs in (Hyperclay Desktop's Go host and its service) passes ones that do
 // not lock: the consult takes Local's locks, and holding them here would wait on it.
 const localLocks = { withDocumentWrite, withStructureChange };
 

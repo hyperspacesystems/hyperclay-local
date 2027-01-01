@@ -230,7 +230,7 @@ describe('handleOpenPath', () => {
     expect(deps.openExternal).not.toHaveBeenCalled();
   });
 
-  test('offers HTML Clay first and opens the file there when chosen', async () => {
+  test('offers Hyperclay Desktop first and opens the file there when chosen', async () => {
     const outsideDir = await makeDir('htmlclay');
     const file = await writeFile(outsideDir, 'loose.html');
     const htmlClay = { available: jest.fn().mockResolvedValue(true), open: jest.fn().mockResolvedValue(undefined) };
@@ -242,7 +242,7 @@ describe('handleOpenPath', () => {
     });
     const result = await handleOpenPath(file, deps);
     expect(result).toEqual({ outcome: 'htmlclay' });
-    expect(deps.showMessage.mock.calls[0][0].buttons[0]).toBe('Open in HTML Clay');
+    expect(deps.showMessage.mock.calls[0][0].buttons[0]).toBe('Open in Hyperclay Desktop');
     expect(htmlClay.open).toHaveBeenCalledTimes(1);
     expect(htmlClay.open).toHaveBeenCalledWith(upath.normalize(file));
     expect(deps.startServer).not.toHaveBeenCalled();
@@ -250,7 +250,7 @@ describe('handleOpenPath', () => {
     expect(deps.revealFolder).not.toHaveBeenCalled();
   });
 
-  test('leaves the HTML Clay button out when it is not installed', async () => {
+  test('leaves the Hyperclay Desktop button out when it is not installed', async () => {
     const outsideDir = await makeDir('no-htmlclay');
     const file = await writeFile(outsideDir, 'loose.html');
     const htmlClay = { available: jest.fn().mockResolvedValue(false), open: jest.fn() };
@@ -260,11 +260,11 @@ describe('handleOpenPath', () => {
       htmlClay,
     });
     await handleOpenPath(file, deps);
-    expect(deps.showMessage.mock.calls[0][0].buttons).not.toContain('Open in HTML Clay');
+    expect(deps.showMessage.mock.calls[0][0].buttons).not.toContain('Open in Hyperclay Desktop');
     expect(htmlClay.open).not.toHaveBeenCalled();
   });
 
-  test('leaves the HTML Clay button out when no launcher is injected', async () => {
+  test('leaves the Hyperclay Desktop button out when no launcher is injected', async () => {
     const outsideDir = await makeDir('no-launcher');
     const file = await writeFile(outsideDir, 'loose.html');
     const deps = makeDeps({

@@ -1,6 +1,6 @@
 // Which Origin and Host headers a root's app treats as its own. A root with only a
 // port (Hyperclay Local's own folders) keeps the loopback-and-port rule; a root
-// with a whole public origin (HTML Clay serves every folder on one port, at
+// with a whole public origin (Hyperclay Desktop serves every folder on one port, at
 // http://<name>.htmlclay.localhost:<port>) accepts exactly that origin.
 const { isOwnOrigin, isOwnHostHeader } = require('../../src/main/server.js');
 

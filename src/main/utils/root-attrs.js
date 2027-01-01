@@ -7,7 +7,7 @@
 // that has ever been served by a host that does inject one carries the attribute in the
 // bytes a browser sends back, and with nothing removing it, the first save writes a
 // credential into the file permanently. From then on every host serving that file looks,
-// to a current client, like an out-of-date HTML Clay: clayjs reads a document carrying
+// to a current client, like an out-of-date Hyperclay Desktop: clayjs reads a document carrying
 // only the pre-rename spelling as a stale host, turns edit mode off and puts a notice on
 // the page naming a product that is not running.
 //

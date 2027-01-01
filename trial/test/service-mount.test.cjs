@@ -1,6 +1,6 @@
 'use strict';
 
-// A host mounts its own routes on the service's listener (HTML Clay's dashboard
+// A host mounts its own routes on the service's listener (Hyperclay Desktop's dashboard
 // API), behind the same host, bearer and epoch checks as the protocol's routes,
 // and hears roots come and go.
 

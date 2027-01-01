@@ -2,7 +2,7 @@
 // programs instead. supertest starts a server with `listen(0)`, a WILDCARD bind, and
 // then requests `http://127.0.0.1:<port>`. Those are not the same address: macOS will
 // hand a wildcard bind a port another process already holds on 127.0.0.1 specifically,
-// and it delivers the connection to the more specific listener. HTML Clay keeps one
+// and it delivers the connection to the more specific listener. Hyperclay Desktop keeps one
 // such listener per open file, so requests meant for this app came back as its 403s and
 // 405s, in whichever suite happened to draw the shared port, at a rate that rose with
 // machine load and fell to zero when a suite ran alone.

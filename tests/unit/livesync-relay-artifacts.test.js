@@ -194,7 +194,7 @@ describe('the relay reads both §10 artifacts', () => {
   });
 
   // The same rule taken to its uncomfortable end. This host has always relayed an
-  // empty string, and HTML Clay has always refused one, so the two disagree here. The
+  // empty string, and Hyperclay Desktop has always refused one, so the two disagree here. The
   // spec address settles it (both answer 422), but the pre-spec address cannot be
   // settled retroactively: the frozen clients that exist are the ones that talked to
   // THIS host, and each keeps the behavior it was built against.

@@ -10,7 +10,7 @@ const os = require('os');
 //
 // A token that reaches disk is permanent. It also poisons the file for every host after
 // that: a current client reads a document carrying only the pre-rename spelling as an
-// out-of-date HTML Clay, turns edit mode off, and puts a notice on the page naming a
+// out-of-date Hyperclay Desktop, turns edit mode off, and puts a notice on the page naming a
 // product that is not the one running.
 
 const { createApp } = require('../../src/main/server.js');
@@ -53,7 +53,7 @@ describe('a save never writes the credential to disk', () => {
     expect(onDisk).toContain('<p>hi</p>');
   });
 
-  // Both spellings at once is what a current HTML Clay serves, so this is the
+  // Both spellings at once is what a current Hyperclay Desktop serves, so this is the
   // ordinary case rather than an edge one.
   test('strips both when a document carries both, and keeps everything else', async () => {
     const res = await save(DOC(' lang="en" savetoken="a" htmlclaytoken="b" data-keep="1"'));

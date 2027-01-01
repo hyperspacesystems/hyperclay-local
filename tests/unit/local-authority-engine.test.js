@@ -1662,7 +1662,7 @@ describe('D3: a trash the disk refused records nothing', () => {
   }
 });
 
-// 8.26 (HTML Clay sync): a document host that consults the service back (Go in
+// 8.26 (Hyperclay Desktop sync): a document host that consults the service back (Go in
 // the service, releasesBoundary) must be called with no boundary held, or Go's
 // settle or prepare waits on the engine's own boundary until Go's deadline.
 describe('a host that releases the boundary is called outside it', () => {

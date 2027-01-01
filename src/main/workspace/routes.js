@@ -52,7 +52,7 @@ async function fileFor(root, rel) {
 
 // Where a root's own server answers, and how to reach it. Local's roots each listen
 // on their own loopback port; a host that serves every root on one port by name
-// (HTML Clay) passes its own.
+// (Hyperclay Desktop) passes its own.
 const localRootHost = { origin: root => `http://127.0.0.1:${root.port}`, fetch: (url, init) => fetch(url, init) };
 
 function rootUrl(host, root, route) { return `${host.origin(root)}${route}`; }

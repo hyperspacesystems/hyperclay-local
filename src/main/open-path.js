@@ -21,7 +21,7 @@ async function handleOpenPath(rawPath, { roots, startServer, isServerRunning, op
     const target = personalRoot();
     const canHtmlClay = htmlClay ? await htmlClay.available() : false;
     const buttons = [
-      ...(canHtmlClay ? ['Open in HTML Clay'] : []),
+      ...(canHtmlClay ? ['Open in Hyperclay Desktop'] : []),
       ...(target ? ['Show Personal Folder'] : []),
       'OK',
     ];
@@ -32,7 +32,7 @@ async function handleOpenPath(rawPath, { roots, startServer, isServerRunning, op
       buttons, defaultId: buttons.length - 1, cancelId: buttons.length - 1,
     });
     const choice = buttons[response];
-    if (choice === 'Open in HTML Clay') {
+    if (choice === 'Open in Hyperclay Desktop') {
       await htmlClay.open(abs);
       return { outcome: 'htmlclay' };
     }
@@ -99,7 +99,7 @@ function htmlClayLauncher({ platform = process.platform, execFile = require('chi
     const exe = env.LOCALAPPDATA ? path.join(env.LOCALAPPDATA, 'Programs', 'HTMLClay', 'htmlclay.exe') : null;
     return {
       available: () => Promise.resolve(existsQuiet(exe)),
-      open: (abs) => (exe ? spawnDetached(exe, abs) : Promise.reject(new Error('HTML Clay is not installed'))),
+      open: (abs) => (exe ? spawnDetached(exe, abs) : Promise.reject(new Error('Hyperclay Desktop is not installed'))),
     };
   }
 
@@ -117,7 +117,7 @@ function htmlClayLauncher({ platform = process.platform, execFile = require('chi
     available: () => Promise.resolve(!!pathExe()),
     open: (abs) => {
       const exe = pathExe();
-      return exe ? spawnDetached(exe, abs) : Promise.reject(new Error('HTML Clay is not installed'));
+      return exe ? spawnDetached(exe, abs) : Promise.reject(new Error('Hyperclay Desktop is not installed'));
     },
   };
 }

@@ -598,7 +598,7 @@ function originPort(origin) {
 // truthful statement of the app's own origin.
 //
 // A root that carries a whole public origin (`ctx.root.origin`) is told apart by
-// that origin instead: HTML Clay serves every folder on one port, at
+// that origin instead: Hyperclay Desktop serves every folder on one port, at
 // http://<name>.htmlclay.localhost:<port>, so only the name separates them.
 function isOwnOrigin(origin, req, ctx) {
   const own = publicOrigin(ctx);
@@ -665,7 +665,7 @@ const SSE_KEEPALIVE_MS = 25 * 1000;
 const SYNC_WORKER_JS = require('fs').readFileSync(path.join(__dirname, 'assets', 'sync-worker.js'));
 
 // Local's own data worker, read once the same way: the v2 shared stream's script,
-// distinct from the byte-for-byte HTML Clay copy above.
+// distinct from the byte-for-byte Hyperclay Desktop copy above.
 const SYNC_DATA_WORKER_JS = require('fs').readFileSync(path.join(__dirname, 'assets', 'sync-data-worker.js'));
 
 // One `s` value: lane:since:document-url. Split on the first two colons only, so
@@ -1963,7 +1963,7 @@ function createApp(ctxOrDir, devHooks = null, isKnownPath = null) {
 
       // §9 runs in both directions. A token belongs to one response and one tab, so
       // relaying one hands another tab a credential that is not theirs, and a peer that
-      // stores what it received then writes it to disk. HTML Clay strips on this path
+      // stores what it received then writes it to disk. Hyperclay Desktop strips on this path
       // too, for the same reason.
       const snapshotHtml = lane === 'snapshot' ? canonicalForWrite(stripSaveToken(html)) : null;
       const documentHtml = lane === 'document' ? canonicalForWrite(stripSaveToken(html)) : null;
@@ -2722,7 +2722,7 @@ function createApp(ctxOrDir, devHooks = null, isKnownPath = null) {
           res.set('ETag', etag);
           return res.status(200).json({
             version: 1,
-            // This host mints no document id; the shape is the one HTML Clay answers.
+            // This host mints no document id; the shape is the one Hyperclay Desktop answers.
             documentId: null,
             generation: record.generation,
             etag,

@@ -95,7 +95,7 @@ async function readBody(req) {
 function createShellServer({ authority, rootPool, observerFor, settings, appVersion, connection = () => ({}),
   syncManager = () => null, rootTitleFor = root => path.basename(root.path), appDataPath = null, checkpoint = null,
   onFlushResult = () => false, onFlushClientGone = () => {},
-  // A host that serves the workspace itself (HTML Clay) gives its fixed origin, the
+  // A host that serves the workspace itself (Hyperclay Desktop) gives its fixed origin, the
   // bundle's manifest, each root's public origin, the document host and file
   // operations commands write through, and how to reach a root's own server
   // (routes.js rootHost).
@@ -252,7 +252,7 @@ function createShellServer({ authority, rootPool, observerFor, settings, appVers
     } catch (error) { server = null; throw error; }
   }
 
-  // The /api/ routes, after admission. HTML Clay's service mounts them behind its
+  // The /api/ routes, after admission. Hyperclay Desktop's service mounts them behind its
   // Go host, which admits each request itself (`api()` below).
   async function serveApi(req, res, url) {
     if (req.method === 'GET' && url.pathname === '/api/bootstrap') {
