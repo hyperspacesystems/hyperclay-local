@@ -337,9 +337,9 @@ describe('htmlClayLauncher', () => {
     expect(execFile.mock.calls[0][1]).toEqual(['-b', BUNDLE_ID, '/Users/me/hyperclay/loose.html']);
   });
 
-  test('win32: uses the exe under LOCALAPPDATA', async () => {
+  test.each([['Hyperclay Desktop', 'hyperclay.exe'], ['HTMLClay', 'htmlclay.exe']])('win32: uses %s\\%s under LOCALAPPDATA', async (...names) => {
     const env = { LOCALAPPDATA: 'C:\\Users\\me\\AppData\\Local' };
-    const exe = upath.join(env.LOCALAPPDATA, 'Programs', 'HTMLClay', 'htmlclay.exe');
+    const exe = upath.join(env.LOCALAPPDATA, 'Programs', ...names);
     const exists = jest.fn((p) => p === exe);
     const child = { unref: jest.fn() };
     const spawn = jest.fn(() => child);

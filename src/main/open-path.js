@@ -96,10 +96,16 @@ function htmlClayLauncher({ platform = process.platform, execFile = require('chi
   }
 
   if (platform === 'win32') {
-    const exe = env.LOCALAPPDATA ? path.join(env.LOCALAPPDATA, 'Programs', 'HTMLClay', 'htmlclay.exe') : null;
+    // Up to 2.4.0 it was HTMLClay\htmlclay.exe, and an update moves it.
+    const winExe = () => [['Hyperclay Desktop', 'hyperclay.exe'], ['HTMLClay', 'htmlclay.exe']]
+      .map((names) => env.LOCALAPPDATA && path.join(env.LOCALAPPDATA, 'Programs', ...names))
+      .find((exe) => exe && existsQuiet(exe));
     return {
-      available: () => Promise.resolve(existsQuiet(exe)),
-      open: (abs) => (exe ? spawnDetached(exe, abs) : Promise.reject(new Error('Hyperclay Desktop is not installed'))),
+      available: () => Promise.resolve(!!winExe()),
+      open: (abs) => {
+        const exe = winExe();
+        return exe ? spawnDetached(exe, abs) : Promise.reject(new Error('Hyperclay Desktop is not installed'));
+      },
     };
   }
 
