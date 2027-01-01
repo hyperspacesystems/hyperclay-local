@@ -4562,6 +4562,26 @@ function xa(e, t) {
   return k.parse(e, t);
 }
 
+// src/pack/form.js
+var PACKED = /data:([\w.+-]+\/[\w.+-]+(?:;charset=[\w-]+)?);from=([\w.%-]+)(?:;of=([0-9a-f]{16}))?;base64,/g;
+function decoded(text) {
+  try {
+    return decodeURIComponent(text);
+  } catch {
+    return null;
+  }
+}
+function fits(before, address) {
+  if (!before || before === ">") return false;
+  if (!address || /["<>\x60\p{Cc}\p{Cs}]|\\$/u.test(address)) return false;
+  return before === '"' || (before === "'" ? !address.includes("'") : !/[\s'()]/.test(address));
+}
+function addressOf(address) {
+  PACKED.lastIndex = 0;
+  const match = address.startsWith("data:") ? PACKED.exec(address) : null;
+  return match?.index === 0 && decoded(match[2]) || address;
+}
+
 // src/lib/offline-runtime.js
 var LOCAL_PREFIX = "/_/clayjs/";
 var CONTROL = /[\u0000-\u001F\u007F]/;
@@ -4597,7 +4617,7 @@ function decodePath(rawPath) {
   if (rawPath.includes("\\")) return null;
   if (SUSPECT.test(rawPath)) return null;
   const segments = rawPath.split("/");
-  const decoded = [];
+  const decoded2 = [];
   for (const segment of segments) {
     if (segment === "" || segment === "." || segment === "..") return null;
     let value;
@@ -4608,9 +4628,9 @@ function decodePath(rawPath) {
     }
     if (value.includes("/") || value.includes("\\")) return null;
     if (value === "." || value === "..") return null;
-    decoded.push(value);
+    decoded2.push(value);
   }
-  return decoded.join("/");
+  return decoded2.join("/");
 }
 function parseRuntimeURL(raw, { documentURL } = {}) {
   if (typeof raw !== "string") return null;
@@ -4802,6 +4822,11 @@ function elements(doc) {
   walk(doc);
   return found;
 }
+function authored(value, raw, quote) {
+  const text = addressOf(value);
+  if (text === value || !fits(quote || "=", text)) return { value, raw };
+  return { value: attributeOf(elements(xa(`<p title="${text}">`)).find((node) => node.tagName === "p"), "title").value, raw: text };
+}
 function candidates(doc, html) {
   const found = [];
   for (const node of elements(doc)) {
@@ -4813,8 +4838,7 @@ function candidates(doc, html) {
     if (!bounds) continue;
     found.push({
       node,
-      value: attributeOf(node, name).value,
-      raw: html.slice(location.startOffset + bounds.start, location.startOffset + bounds.end),
+      ...authored(attributeOf(node, name).value, html.slice(location.startOffset + bounds.start, location.startOffset + bounds.end), bounds.quote),
       valueStart: location.startOffset + bounds.start,
       valueEnd: location.startOffset + bounds.end,
       startOffset: node.sourceCodeLocation.startTag?.startOffset ?? node.sourceCodeLocation.startOffset,

@@ -218,8 +218,8 @@
     "yauzl": "3.4.0"
   },
   "dependencies": {
-    "@panphora/clayjs": "^1.37.0",
-    "@panphora/hyperclay-workspace": "^0.22.0",
+    "@panphora/clayjs": "^1.38.0",
+    "@panphora/hyperclay-workspace": "^0.23.0",
     "@tanstack/react-query": "^5.104.5",
     "busboy": "^1.6.0",
     "cheerio": "1.2.0",
